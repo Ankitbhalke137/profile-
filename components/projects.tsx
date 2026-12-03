@@ -3,30 +3,35 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, GitFork } from "lucide-react";
-import {
-  categories,
-  projects,
-  site,
-  type Project,
-  type ProjectCategory,
-} from "@/lib/data";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 import { ProjectCard } from "./project-card";
 import { ProjectModal } from "./project-modal";
+import type { ProjectWithImages, NavItem } from "@/lib/db/types";
 
-type Filter = (typeof categories)[number];
+type Filter = string;
 
-export function Projects() {
+interface ProjectsProps {
+  projects: ProjectWithImages[];
+  nav: NavItem[];
+}
+
+export function Projects({ projects, nav }: ProjectsProps) {
   const [filter, setFilter] = useState<Filter>("All");
-  const [selected, setSelected] = useState<Project | null>(null);
+  const [selected, setSelected] = useState<ProjectWithImages | null>(null);
+
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
+    [projects],
+  );
 
   const filtered = useMemo(
     () =>
       filter === "All"
         ? projects
         : projects.filter((project) => project.category === filter),
-    [filter],
+    [filter, projects],
   );
 
   return (
@@ -43,7 +48,7 @@ export function Projects() {
             description="Not tutorials. Deployed products with auth, databases, realtime transport, and failure states. Open any card for the problem, the build, and the hard part."
           />
           <a
-            href={site.github}
+            href="https://github.com/Ankitbhalke137"
             target="_blank"
             rel="noreferrer"
             className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-line bg-surface-2 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-line-strong hover:text-ink lg:self-end"
@@ -60,8 +65,7 @@ export function Projects() {
             const count =
               category === "All"
                 ? projects.length
-                : projects.filter((project) => project.category === category)
-                    .length;
+                : projects.filter((p) => p.category === category).length;
             return (
               <button
                 key={category}

@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight, GitFork, AtSign, Mail } from "lucide-react";
-import { navLinks, site } from "@/lib/data";
+import type { Site, NavItem } from "@/lib/db/types";
 
-export function Footer() {
+interface FooterProps {
+  site: Site | null;
+  nav: NavItem[];
+}
+
+export function Footer({ site, nav }: FooterProps) {
+  const githubUrl = site?.github ?? "https://github.com/Ankitbhalke137";
+  const linkedinUrl = site?.linkedin ?? "#";
+  const email = site?.email ?? "bhalkeankit@gmail.com";
+
   return (
     <footer className="no-print border-t border-line">
       <div className="container-x py-10">
@@ -12,7 +21,7 @@ export function Footer() {
               <span className="grid size-9 place-items-center rounded-xl border border-accent/30 bg-accent-soft font-mono text-[13px] font-semibold text-accent">
                 AB
               </span>
-              <span className="text-sm font-medium">Ankit Bhalke</span>
+              <span className="text-sm font-medium">{site?.name ?? "Ankit Bhalke"}</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
               Software engineer in Pune, building full-stack products and
@@ -21,7 +30,7 @@ export function Footer() {
           </div>
 
           <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
-            {navLinks.map((link) => (
+            {nav.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -41,11 +50,12 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-2">
-            © {new Date().getFullYear()} Ankit Bhalke · Built with Next.js
+            © {new Date().getFullYear()} {site?.name ?? "Ankit Bhalke"} ·
+            Built with Next.js
           </p>
           <div className="flex items-center gap-2">
             <a
-              href={site.github}
+              href={githubUrl}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -54,7 +64,7 @@ export function Footer() {
               <GitFork className="size-4" />
             </a>
             <a
-              href={site.linkedin}
+              href={linkedinUrl}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
@@ -63,7 +73,7 @@ export function Footer() {
               <AtSign className="size-4" />
             </a>
             <a
-              href={`mailto:${site.email}`}
+              href={`mailto:${email}`}
               aria-label="Email"
               className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
             >

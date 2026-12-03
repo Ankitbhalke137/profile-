@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useFormState } from "react-dom";
+import { useRouter } from "next/navigation";
 import {
   getProjects,
   createProjectAction,
@@ -11,7 +12,7 @@ import {
   type ActionResult,
 } from "@/lib/content";
 import Link from "next/link";
-import { Plus, Trash2, Edit3, Save, X, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Edit3, Save, X, ArrowLeft, LogOut, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
@@ -239,12 +240,58 @@ function ProjectForm({
 }
 
 export default function AdminPage() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [selected, setSelected] = useState<Project | null>(null);
   const [mode, setMode] = useState<"create" | "edit">("create");
   const [createSuccess, setCreateSuccess] = useState<string | null>(null);
   const [updateSuccess, setUpdateSuccess] = useState<string | null>(null);
   const [deletePending, setDeletePending] = useState(false);
+  const [session, setSession] = useState<{ id: string; email: string; name?: string | null } | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
+
+  // Check session on mount
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/auth/session", {
+      credentials: "include",
+    })
+      .then((res) => res.json())
+      .then((data: any) => {
+        if (!mounted) return;
+        if (data.session) {
+          setSession({
+            id: data.session.user.id,
+            email: data.session.user.email,
+            name: data.session.user.name,
+          });
+        } else {
+          router.push("/login");
+        }
+        setSessionChecked(true);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        router.push("/login");
+        setSessionChecked(true);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [router]);
+
+  if (!sessionChecked) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-bg">
+        <div className="flex flex-col items-center gap-4 text-muted">
+          <span className="flex size-8 items-center rounded-full border border-line p-2 text-accent animate-spin">
+            <Plus className="size-4" />
+          </span>
+          <p>Loading session…</p>
+        </div>
+      </div>
+    );
+  }
 
   // Load projects
   useEffect(() => {
@@ -291,6 +338,19 @@ export default function AdminPage() {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/sign-out", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // ignore errors
+    }
+    router.push("/login");
+    router.refresh();
+  };
+
   const handleDelete = async (formData: FormData) => {
     setDeletePending(true);
     try {
@@ -315,9 +375,17 @@ export default function AdminPage() {
           <ArrowLeft className="size-4" />
           Back to portfolio
         </Link>
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-muted-2">
-          <span className="size-1.5 rounded-full bg-green" />
-          CMS Admin
+        <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-muted-2">
+            <Mail className="size-3.5" />
+            <span>{session?.email}</span>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 font-mono text-[10px] text-red hover:border-red hover:text-red transition-colors"
+          >
+            <LogOut className="size-3.5" /> Sign out
+          </button>
         </div>
       </nav>
 

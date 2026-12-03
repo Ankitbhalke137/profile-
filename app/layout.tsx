@@ -9,6 +9,7 @@ import { Nav } from "@/components/nav";
 import { CommandPalette } from "@/components/command-palette";
 import { Footer } from "@/components/footer";
 import { TelegramTracker } from "@/components/telegram-tracker";
+import { getSite, getNav } from "@/lib/db/queries";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -88,9 +89,11 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [site, nav] = await Promise.all([getSite(), getNav()]);
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -123,7 +126,7 @@ export default function RootLayout({
           <CommandPalette />
           {process.env.NODE_ENV === "production" && <TelegramTracker />}
           <main id="main">{children}</main>
-          <Footer />
+          <Footer site={site} nav={nav} />
         </ThemeProvider>
       </body>
     </html>

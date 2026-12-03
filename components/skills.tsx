@@ -10,9 +10,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { skillGroups } from "@/lib/data";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
+import type { SkillGroup, NavItem } from "@/lib/db/types";
 
 const iconMap: Record<string, LucideIcon> = {
   code: Code,
@@ -23,7 +23,12 @@ const iconMap: Record<string, LucideIcon> = {
   book: BookOpen,
 };
 
-export function Skills() {
+interface SkillsProps {
+  skillGroups: SkillGroup[];
+  nav: NavItem[];
+}
+
+export function Skills({ skillGroups, nav }: SkillsProps) {
   const reduce = useReducedMotion();
 
   return (

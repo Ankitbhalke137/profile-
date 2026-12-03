@@ -3,6 +3,7 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 import { z } from "zod";
+import { cookies } from "next/headers";
 import {
   ProjectSchema,
   SiteSchema,
@@ -11,7 +12,6 @@ import {
   ExperienceSchema,
   EducationSchema,
   StatSchema,
-  CategoriesSchema,
   type Project,
   type Site,
   type NavItem,
@@ -19,14 +19,40 @@ import {
   type Experience,
   type Education,
   type Stat,
-  type Category,
 } from "@/lib/content/schemas";
+import { auth } from "@/lib/auth";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const PROJECTS_DIR = path.join(CONTENT_DIR, "projects");
 
 /* ------------------------------------------------------------------ */
-/*  Read helpers                                                      */
+/*  Auth helper                                                         */
+/* ------------------------------------------------------------------ */
+
+async function requireAuth(): Promise<{ ok: true } | { ok: false; error: string }> {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("better-auth.session");
+  if (!sessionCookie) {
+    return { ok: false, error: "Unauthorized: please sign in to access the CMS." };
+  }
+
+  try {
+    const session = await auth.api.getSession({
+      headers: {
+        cookie: cookieStore.toString(),
+      },
+    });
+    if (!session) {
+      return { ok: false, error: "Unauthorized: invalid session." };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Unauthorized: session validation failed." };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Read helpers                                                        */
 /* ------------------------------------------------------------------ */
 
 async function readJson<T>(filePath: string): Promise<T> {
@@ -39,7 +65,7 @@ async function writeJson(filePath: string, data: unknown): Promise<void> {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Site                                                              */
+/*  Public read loaders (no auth required)                              */
 /* ------------------------------------------------------------------ */
 
 export async function getSite(): Promise<Site> {
@@ -47,78 +73,54 @@ export async function getSite(): Promise<Site> {
   return SiteSchema.parse(raw);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Nav                                                               */
-/* ------------------------------------------------------------------ */
-
 export async function getNav(): Promise<NavItem[]> {
   const raw = await readJson<NavItem[]>(path.join(CONTENT_DIR, "nav.json"));
   return z.array(NavItemSchema).parse(raw);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Skills                                                            */
-/* ------------------------------------------------------------------ */
-
 export async function getSkills(): Promise<SkillGroup[]> {
   const raw = await readJson<SkillGroup[]>(
-    path.join(CONTENT_DIR, "skills.json")
+    path.join(CONTENT_DIR, "skills.json"),
   );
   return z.array(SkillGroupSchema).parse(raw);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Experience                                                        */
-/* ------------------------------------------------------------------ */
-
 export async function getExperience(): Promise<Experience[]> {
   const raw = await readJson<Experience[]>(
-    path.join(CONTENT_DIR, "experience.json")
+    path.join(CONTENT_DIR, "experience.json"),
   );
   return z.array(ExperienceSchema).parse(raw);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Education                                                         */
-/* ------------------------------------------------------------------ */
-
 export async function getEducation(): Promise<Education[]> {
   const raw = await readJson<Education[]>(
-    path.join(CONTENT_DIR, "education.json")
+    path.join(CONTENT_DIR, "education.json"),
   );
   return z.array(EducationSchema).parse(raw);
 }
-
-/* ------------------------------------------------------------------ */
-/*  Stats                                                             */
-/* ------------------------------------------------------------------ */
 
 export async function getStats(): Promise<Stat[]> {
   const raw = await readJson<Stat[]>(path.join(CONTENT_DIR, "stats.json"));
   return z.array(StatSchema).parse(raw);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Categories                                                        */
-/* ------------------------------------------------------------------ */
-
-export async function getCategories(): Promise<Category[]> {
+export async function getCategories(): Promise<string[]> {
   return ["All", "Full-stack", "Realtime", "Security", "Frontend", "Database"];
 }
 
 /* ------------------------------------------------------------------ */
-/*  Projects                                                          */
+/*  Projects (public reads)                                             */
 /* ------------------------------------------------------------------ */
 
 export async function getProjects(): Promise<Project[]> {
   const index = await readJson<string[]>(
-    path.join(PROJECTS_DIR, "index.json")
+    path.join(PROJECTS_DIR, "index.json"),
   );
 
   const projects: Project[] = [];
   for (const slug of index) {
     const raw = await readJson<unknown>(
-      path.join(PROJECTS_DIR, `${slug}.json`)
+      path.join(PROJECTS_DIR, `${slug}.json`),
     );
     projects.push(ProjectSchema.parse(raw));
   }
@@ -132,22 +134,23 @@ export async function getProject(slug: string): Promise<Project | null> {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Server Actions — Content mutations                                */
+/*  Server Actions — Content mutations (auth required)                  */
 /* ------------------------------------------------------------------ */
 
 export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string };
 
-/**
- * Create a new project. Writes `content/projects/<slug>.json` and
- * appends the slug to `content/projects/index.json`.
- */
 export async function createProjectAction(
   prevState: unknown,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult<Project>> {
   "use server";
+
+  const authCheck = await requireAuth();
+  if (!authCheck.ok) {
+    return { ok: false, error: authCheck.error };
+  }
 
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
   const featured = raw.featured === "on";
@@ -202,14 +205,16 @@ export async function createProjectAction(
   }
 }
 
-/**
- * Update an existing project. Rewrites `content/projects/<slug>.json`.
- */
 export async function updateProjectAction(
   prevState: unknown,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult<Project>> {
   "use server";
+
+  const authCheck = await requireAuth();
+  if (!authCheck.ok) {
+    return { ok: false, error: authCheck.error };
+  }
 
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
   const slug = raw.slug?.trim() ?? "";
@@ -257,14 +262,16 @@ export async function updateProjectAction(
   }
 }
 
-/**
- * Delete a project. Removes the JSON file and removes the slug from index.json.
- */
 export async function deleteProjectAction(
   prevState: unknown,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionResult<void>> {
   "use server";
+
+  const authCheck = await requireAuth();
+  if (!authCheck.ok) {
+    return { ok: false, error: authCheck.error };
+  }
 
   const slug = formData.get("slug") as string;
   const projectPath = path.join(PROJECTS_DIR, `${slug}.json`);

@@ -2,11 +2,17 @@
 
 import { ArrowUpRight, Briefcase, GraduationCap, MapPin } from "lucide-react";
 import Link from "next/link";
-import { education, experience } from "@/lib/data";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
+import type { Experience, Education, NavItem } from "@/lib/db/types";
 
-export function Experience() {
+interface ExperienceProps {
+  experience: Experience[];
+  education: Education[];
+  nav: NavItem[];
+}
+
+export function Experience({ experience, education, nav }: ExperienceProps) {
   return (
     <section
       id="experience"
@@ -39,8 +45,7 @@ export function Experience() {
                 Work history
               </p>
               <p className="mt-3 max-w-xs text-[13px] leading-6 text-muted">
-                Two internships, both focused on shipping real product surface
-                area rather than watching from the sidelines.
+                Internships focused on shipping real product surface area.
               </p>
               <div className="mt-6 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-green">
                 <span className="size-1.5 rounded-full bg-green" />
@@ -53,7 +58,7 @@ export function Experience() {
             <div className="absolute left-[5px] top-2 h-[calc(100%-1rem)] w-px bg-line sm:left-[7px]" />
             <div className="space-y-8">
               {experience.map((job, index) => (
-                <Reveal key={job.company} delay={index * 0.06}>
+                <Reveal key={job.id} delay={index * 0.06}>
                   <div className="relative pl-8 sm:pl-10">
                     <span className="absolute left-0 top-1.5 grid size-[11px] place-items-center rounded-full border border-accent/40 bg-bg sm:size-[15px]">
                       <span className="size-1.5 rounded-full bg-accent" />
@@ -112,8 +117,8 @@ export function Experience() {
           </Reveal>
 
           <div className="mt-5 grid gap-3 md:grid-cols-2">
-            {education.map((school, index) => (
-              <Reveal key={school.school} delay={index * 0.05}>
+            {education.map((school) => (
+              <Reveal key={school.id} delay={0.05}>
                 <div className="h-full rounded-2xl border border-line bg-surface p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div>

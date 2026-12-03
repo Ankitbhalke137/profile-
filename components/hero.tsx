@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, FileText, GitFork, MapPin } from "lucide-react";
-import { site, stats } from "@/lib/data";
-import { Terminal } from "./terminal";
+import type { Site, Stat, NavItem } from "@/lib/db/types";
 
 const container: Variants = {
   hidden: {},
@@ -20,8 +19,17 @@ const item: Variants = {
   },
 };
 
-export function Hero() {
+interface HeroProps {
+  site: Site | null;
+  stats: Stat[];
+  nav: NavItem[];
+}
+
+export function Hero({ site, stats, nav }: HeroProps) {
   const reduce = useReducedMotion();
+  const githubUrl = site?.github ?? "https://github.com/Ankitbhalke137";
+  const email = site?.email ?? "bhalkeankit@gmail.com";
+  const location = site?.location ?? "Pune, India";
 
   return (
     <section className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36">
@@ -45,7 +53,7 @@ export function Hero() {
               </span>
               <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-2">
                 <MapPin className="size-3" />
-                Pune, India
+                {location}
               </span>
             </motion.div>
 
@@ -87,7 +95,7 @@ export function Hero() {
                 Resume
               </Link>
               <a
-                href={site.github}
+                href={githubUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub profile"
@@ -124,7 +132,6 @@ export function Hero() {
           <div className="relative mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
             <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-accent/5 blur-2xl" />
             <Terminal />
-
             <motion.span
               initial={reduce ? false : { opacity: 0, scale: 0.8 }}
               animate={reduce ? undefined : { opacity: 1, scale: 1 }}
@@ -153,5 +160,30 @@ export function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+function Terminal() {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-card">
+      <div className="bg-surface-3 px-3 py-2 flex items-center gap-2 border-b border-line">
+        <span className="size-3 rounded-full bg-red" />
+        <span className="size-3 rounded-full bg-yellow" />
+        <span className="size-3 rounded-full bg-green" />
+        <span className="ml-auto text-[10px] font-mono text-muted-2">
+          ankito@portfolio:~$
+        </span>
+      </div>
+      <div className="p-4 font-mono text-xs text-muted">
+        <div>~ <span className="text-accent">cat</span> about.me</div>
+        <div className="mt-1">
+          Software engineer · Full-stack · Realtime · Security
+        </div>
+        <div className="mt-2">~ <span className="text-accent">ls</span> projects/</div>
+        <div className="mt-1">
+          classforge  voicecall  eduspear  capitalcontrol  chronicle-news
+        </div>
+      </div>
+    </div>
   );
 }

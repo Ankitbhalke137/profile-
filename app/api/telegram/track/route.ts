@@ -3,6 +3,44 @@ import { NextResponse } from "next/server";
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
+// User-Agent signatures that indicate a bot / crawler / scraper / automation.
+// Matched case-insensitively. Real browsers never contain these tokens.
+const BOT_UA_PATTERNS = [
+  // Search engine crawlers
+  "googlebot", "bingbot", "msnbot", "duckduckbot", "baiduspider", "yandexbot", "sogou", "exabot", "facebot",
+  "ia_archiver",
+  // Social media link-preview crawlers
+  "facebookexternalhit", "twitterbot", "slackbot", "discordbot", "linkedinbot", "whatsapp",
+  // SEO / marketing / link crawlers
+  "ahrefsbot", "semrushbot", "mj12bot", "dotbot", "majestic", "rogerbot", "cognitivebot",
+  // Headless browsers & automation frameworks
+  "headlesschrome", "puppeteer", "playwright", "selenium", "phantomjs", "nightmare",
+  // Uptime / monitoring / ping services
+  "uptimerobot", "pingdom", "statuscake", "uptime.com", "healthcheck",
+  // HTTP clients / scripts (not real browsers)
+  "python-requests", "curl", "wget", "httpclient", "okhttp", "guzzle", "apache-httpclient",
+  // Generic catch-alls
+  "bot", "crawler", "spider", "scraper", "scrapy", "crawl", "scrape",
+];
+
+// Datacenter / cloud provider networks. Real visitors rarely come from these IPs.
+const BOT_ORG_PATTERNS = [
+  "amazon", "aws", "google cloud", "digitalocean", "azure", "microsoft azure",
+  "linode", "vultr", "hetzner", "ovh", "rackspace", "alibaba", "oracle cloud",
+];
+
+function isBotUserAgent(ua: string): boolean {
+  if (!ua || ua === "unknown") return true; // missing/blank UA is almost always a script
+  const lower = ua.toLowerCase();
+  return BOT_UA_PATTERNS.some((pattern) => lower.includes(pattern));
+}
+
+function isBotOrg(org: string): boolean {
+  if (!org || org === "unknown") return false;
+  const lower = org.toLowerCase();
+  return BOT_ORG_PATTERNS.some((pattern) => lower.includes(pattern));
+}
+
 async function sendToTelegram(message: string) {
   if (!BOT_TOKEN || !CHAT_ID) {
     console.info("[telegram] Bot token or chat ID not configured", {
@@ -150,8 +188,21 @@ export async function POST(request: Request) {
     const ip = getClientIP(request);
     const ua = request.headers.get("user-agent") ?? "unknown";
 
+    // Skip bots entirely — only notify on real human visitors.
+    // 1) User-Agent check (cheap, no network)
+    if (isBotUserAgent(ua)) {
+      console.info("[telegram] Skipping bot visit (UA)", { ip, ua });
+      return NextResponse.json({ ok: true, bot: true });
+    }
+
     // Get geolocation info for the IP
     const geo = await getGeoInfo(ip);
+
+    // 2) Datacenter / cloud IP check
+    if (isBotOrg(geo.org)) {
+      console.info("[telegram] Skipping bot visit (org)", { ip, ua, org: geo.org });
+      return NextResponse.json({ ok: true, bot: true });
+    }
 
     const time = new Date().toLocaleString("en-IN", {
       timeZone: "Asia/Kolkata",

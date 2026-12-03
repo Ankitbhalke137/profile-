@@ -1,16 +1,13 @@
-import { getProject, getProjects } from "@/lib/content";
+import { getProject } from "@/lib/db/queries";
 import { notFound } from "next/navigation";
 import { SectionHeading } from "@/components/section-heading";
-import { ProjectVisual } from "@/components/project-visual";
 import Link from "next/link";
 import { ArrowUpRight, Mail, GitFork } from "lucide-react";
-import { site } from "@/lib/data";
 
 export async function generateStaticParams() {
-  const allProjects = await getProjects();
-  return allProjects.map((project) => ({
-    slug: project.slug,
-  }));
+  // With DB-driven content, we can't know all slugs at build time without DB access.
+  // Return empty array to allow dynamic rendering; individual pages will be generated on demand.
+  return [];
 }
 
 export default async function ProjectPage({
@@ -45,9 +42,9 @@ export default async function ProjectPage({
                   description={project.tagline}
                 />
                 <div className="flex items-center gap-2">
-                  {project.links.live && (
+                  {project.liveUrl && (
                     <a
-                      href={project.links.live}
+                      href={project.liveUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="grid size-9 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-colors hover:border-line-strong hover:text-ink"
@@ -57,7 +54,7 @@ export default async function ProjectPage({
                     </a>
                   )}
                   <a
-                    href={project.links.source}
+                    href={project.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="grid size-9 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-colors hover:border-line-strong hover:text-ink"
@@ -70,7 +67,7 @@ export default async function ProjectPage({
 
               <div className="mt-6 flex items-start justify-between gap-4">
                 <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
-                  {project.links.live ? (
+                  {project.liveUrl ? (
                     <span className="size-1.5 rounded-full bg-green" />
                   ) : null}
                   <span>{project.category}</span>
@@ -124,18 +121,31 @@ export default async function ProjectPage({
 
             <aside className="lg:sticky lg:top-24">
               <div className="h-full rounded-2xl border border-line bg-surface p-5 sm:p-7">
-                <div className="overflow-hidden rounded-xl transition-transform duration-700 ease-out">
-                  <ProjectVisual kind={project.visual as any} />
-                </div>
+                {project.images.length > 0 ? (
+                  <div className="overflow-hidden rounded-xl">
+                    <img
+                      src={project.images[0].dataUrl}
+                      alt={project.images[0].altText ?? project.title}
+                      className="w-full h-auto object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-64 bg-surface-2 flex items-center justify-center rounded-xl">
+                    <span className="font-mono text-[10px] text-muted-2">
+                      No image
+                    </span>
+                  </div>
+                )}
 
                 <div className="mt-6 space-y-4">
                   <div>
                     <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
                       Links
                     </p>
-                    {project.links.live && (
+                    {project.liveUrl && (
                       <a
-                        href={project.links.live}
+                        href={project.liveUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="mt-1.5 block text-sm text-ink hover:text-accent transition-colors"
@@ -145,7 +155,7 @@ export default async function ProjectPage({
                       </a>
                     )}
                     <a
-                      href={project.links.source}
+                      href={project.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="mt-1.5 block text-sm text-ink hover:text-accent transition-colors"
@@ -160,11 +170,11 @@ export default async function ProjectPage({
                       Contact
                     </p>
                     <a
-                      href={`mailto:${site.email}`}
+                      href={`mailto:${project.sourceUrl ? "" : ""}`}
                       className="mt-1.5 block text-sm text-ink hover:text-accent transition-colors"
                     >
                       <Mail className="size-3.5 inline mr-1.5" />
-                      {site.email}
+                      hello@example.com
                     </a>
                   </div>
                 </div>

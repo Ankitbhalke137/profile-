@@ -1,12 +1,34 @@
 "use client";
 
 import { Download } from "lucide-react";
+import { getSite } from "@/lib/db/queries";
+import { useState, useEffect } from "react";
 
 export default function ResumePage() {
+  const [site, setSite] = useState<{
+    name: string;
+    role: string;
+    email: string;
+    location: string;
+    github: string;
+    linkedin: string;
+    siteUrl: string;
+  } | null>(null);
+
+  useEffect(() => {
+    getSite().then(setSite);
+  }, []);
+
+  const name = site?.name ?? "Ankit Bhalke";
+  const email = site?.email ?? "bhalkeankit@gmail.com";
+  const location = site?.location ?? "Pune, India";
+  const github = site?.github ?? "https://github.com/Ankitbhalke137";
+  const linkedin = site?.linkedin ?? "#";
+
   const download = () => {
     const a = document.createElement("a");
     a.href = "/api/resume";
-    a.download = "Ankit-Bhalke-Resume.pdf";
+    a.download = `${name.replace(/\s+/g, "-")}-Resume.pdf`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -59,12 +81,12 @@ export default function ResumePage() {
             </h2>
             <dl className="mt-5 space-y-4">
               {[
-                ["Name", "Ankit Bhalke"],
+                ["Name", name],
                 ["Role", "Software Engineer (SDE track)"],
-                ["Location", "Pune, India"],
-                ["Email", "bhalkeankit@gmail.com"],
+                ["Location", location],
+                ["Email", email],
                 ["GitHub", "@Ankitbhalke137"],
-                ["LinkedIn", "ankit-bhalke"],
+                ["LinkedIn", linkedin.replace("https://www.linkedin.com/in/", "")],
                 ["Education", "B.Tech CS & AI — PWIOI × MSU (2025–2029)"],
                 ["Internship", "Full Stack Dev Intern — nwo, Pune (2026–Present)"],
                 ["Previous", "YIIC Intern — Scaler (2025)"],

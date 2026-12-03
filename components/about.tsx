@@ -6,37 +6,45 @@ import {
   GraduationCap,
   MapPin,
   Sparkles,
-  Terminal,
 } from "lucide-react";
 import Link from "next/link";
-import { education, experience, site } from "@/lib/data";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
+import type { Site, Experience, Education, NavItem } from "@/lib/db/types";
 
-const facts = [
-  {
-    icon: MapPin,
-    label: "Location",
-    value: "Pune, India",
-  },
-  {
-    icon: Terminal,
-    label: "Focus",
-    value: "Full-stack + realtime",
-  },
-  {
-    icon: Briefcase,
-    label: "Currently",
-    value: "Intern @ LeapX Pune",
-  },
-  {
-    icon: GraduationCap,
-    label: "Education",
-    value: "PWIOI × MSU · 2029",
-  },
-];
+interface AboutProps {
+  site: Site | null;
+  experience: Experience[];
+  nav: NavItem[];
+}
 
-export function About() {
+export function About({ site, experience, nav }: AboutProps) {
+  const facts = [
+    {
+      icon: MapPin,
+      label: "Location",
+      value: site?.location ?? "Pune, India",
+    },
+    {
+      icon: Sparkles,
+      label: "Focus",
+      value: "Full-stack + realtime",
+    },
+    {
+      icon: Briefcase,
+      label: "Currently",
+      value: experience[0]?.role ?? "Intern @ nwo",
+    },
+    {
+      icon: GraduationCap,
+      label: "Education",
+      value: "PWIOI × MSU · 2029",
+    },
+  ];
+
+  const currentJob = experience[0];
+  const schoolName = site?.name ?? "Ankit Bhalke";
+
   return (
     <section id="about" className="relative scroll-mt-24 border-t border-line py-20 sm:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
@@ -59,10 +67,10 @@ export function About() {
                 </div>
                 <div className="pb-1">
                   <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-2">
-                    Ankit Bhalke
+                    {site?.name ?? "Ankit Bhalke"}
                   </p>
                   <p className="mt-1 text-xl font-semibold tracking-[-0.02em]">
-                    Software Engineer
+                    {site?.role ?? "Software Engineer"}
                   </p>
                   <p className="mt-1 text-[12px] text-muted">
                     Full-stack · realtime · security
@@ -106,8 +114,8 @@ export function About() {
             </div>
 
             <div className="mt-3 flex items-center justify-between px-1 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
-              <span>Pune · IST</span>
-              <span>{site.email}</span>
+              <span>{site?.location ?? "Pune"} · IST</span>
+              <span>{site?.email ?? ""}</span>
             </div>
           </div>
         </Reveal>
@@ -147,10 +155,10 @@ export function About() {
             </Reveal>
             <Reveal delay={0.15}>
               <p>
-                Right now I&apos;m a Full Stack Developer Intern at nwo,
-                shipping a blog CMS in a Turborepo monorepo. I&apos;m looking
-                for SDE internships where I can own real surface area and learn
-                from people who have shipped at scale.
+                Right now I&apos;m a {currentJob?.role ?? "Full Stack Developer"} Intern at{" "}
+                {currentJob?.company ?? "nwo"}, shipping real product surface
+                area. I&apos;m looking for SDE internships where I can own real
+                surface area and learn from people who have shipped at scale.
               </p>
             </Reveal>
           </div>
@@ -194,14 +202,15 @@ export function About() {
                   Currently
                 </p>
                 <p className="mt-1 text-[13px]">
-                  {experience[0].role} · {experience[0].company}
+                  {currentJob?.role ?? "Developer"} ·{" "}
+                  {currentJob?.company ?? "Company"}
                 </p>
               </div>
               <div>
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
                   Studying
                 </p>
-                <p className="mt-1 text-[13px]">{education[0].degree}</p>
+                <p className="mt-1 text-[13px]">B.Tech CS & AI</p>
               </div>
             </div>
           </Reveal>
