@@ -19,22 +19,9 @@ import {
   type Education,
   type Stat,
 } from "@/lib/content/schemas";
-import { getAdminSession } from "@/lib/auth";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const PROJECTS_DIR = path.join(CONTENT_DIR, "projects");
-
-/* ------------------------------------------------------------------ */
-/*  Auth helper                                                         */
-/* ------------------------------------------------------------------ */
-
-async function requireAuth(): Promise<{ ok: true } | { ok: false; error: string }> {
-  const email = await getAdminSession();
-  if (!email) {
-    return { ok: false, error: "Unauthorized: please sign in to access the CMS." };
-  }
-  return { ok: true };
-}
 
 /* ------------------------------------------------------------------ */
 /*  Read helpers                                                        */
@@ -132,11 +119,6 @@ export async function createProjectAction(
 ): Promise<ActionResult<Project>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
-
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
   const featured = raw.featured === "on";
 
@@ -196,11 +178,6 @@ export async function updateProjectAction(
 ): Promise<ActionResult<Project>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
-
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
   const slug = raw.slug?.trim() ?? "";
   const featured = raw.featured === "on";
@@ -252,11 +229,6 @@ export async function deleteProjectAction(
   formData: FormData,
 ): Promise<ActionResult<void>> {
   "use server";
-
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const slug = formData.get("slug") as string;
   const projectPath = path.join(PROJECTS_DIR, `${slug}.json`);

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getSite, getSkills, getExperience, getProjects, getStats, getNav } from "@/lib/db/queries";
-import { AnimatedBackground } from "@/components/animated-background";
 import { Hero } from "@/components/hero";
 import { About } from "@/components/about";
 import { Skills } from "@/components/skills";
@@ -28,8 +27,7 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="relative min-h-screen flex flex-col overflow-hidden">
-      <AnimatedBackground />
+    <main className="relative min-h-screen flex flex-col">
       <Hero site={site} stats={stats} nav={nav} />
       <About site={site} experience={experience} nav={nav} />
       <Skills skillGroups={skills} nav={nav} />

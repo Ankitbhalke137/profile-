@@ -3,22 +3,11 @@ import { db } from "@/lib/db";
 import { projects, githubSyncLog } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { createGitHubSyncLogAction } from "@/lib/db/mutations";
-import { getAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-async function requireAuth(): Promise<boolean> {
-  const email = await getAdminSession();
-  return !!email;
-}
-
 export async function POST(req: Request) {
-  const isAuthed = await requireAuth();
-  if (!isAuthed) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const githubToken = process.env.GITHUB_TOKEN;
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",

@@ -1,21 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { linkedinPosts } from "@/lib/db/schema";
-import { getAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-async function requireAuth(): Promise<boolean> {
-  const email = await getAdminSession();
-  return !!email;
-}
-
 export async function POST(req: Request) {
-  const isAuthed = await requireAuth();
-  if (!isAuthed) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   try {
     const body = await req.json();
     const { title, content, linkedinUrl, postedAt } = body;
@@ -45,11 +34,6 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const isAuthed = await requireAuth();
-  if (!isAuthed) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   try {
     const database = db();
     const posts = await database

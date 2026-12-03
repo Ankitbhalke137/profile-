@@ -13,21 +13,8 @@ import {
   linkedinPosts,
   githubSyncLog,
 } from "@/lib/db/schema";
-import { getAdminSession } from "@/lib/auth";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-
-/* ------------------------------------------------------------------ */
-/*  Auth helper                                                         */
-/* ------------------------------------------------------------------ */
-
-async function requireAuth(): Promise<{ ok: true } | { ok: false; error: string }> {
-  const email = await getAdminSession();
-  if (!email) {
-    return { ok: false, error: "Unauthorized: please sign in." };
-  }
-  return { ok: true };
-}
 
 /* ------------------------------------------------------------------ */
 /*  Result type                                                         */
@@ -68,10 +55,6 @@ export async function createProjectAction(
 ): Promise<ActionResult<{ id: number; slug: string }>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
   const featured = raw.featured === "on";
@@ -148,10 +131,6 @@ export async function updateProjectAction(
 ): Promise<ActionResult<{ id: number; slug: string }>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
   const id = parseInt(raw.id ?? "0", 10);
@@ -233,10 +212,6 @@ export async function deleteProjectAction(
 ): Promise<ActionResult<void>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const id = parseInt(formData.get("id") as string, 10);
 
@@ -266,10 +241,6 @@ export async function uploadImageAction(
 ): Promise<ActionResult<{ id: number; dataUrl: string }>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const file = formData.get("file") as File;
   const altText = formData.get("altText") as string;
@@ -322,10 +293,6 @@ export async function updateSiteSettingsAction(
 ): Promise<ActionResult<void>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
 
@@ -387,10 +354,6 @@ export async function createLinkedInPostAction(
 ): Promise<ActionResult<void>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const raw = Object.fromEntries(formData.entries()) as Record<string, string>;
 
@@ -427,10 +390,6 @@ export async function deleteLinkedInPostAction(
 ): Promise<ActionResult<void>> {
   "use server";
 
-  const authCheck = await requireAuth();
-  if (!authCheck.ok) {
-    return { ok: false, error: authCheck.error };
-  }
 
   const id = parseInt(formData.get("id") as string, 10);
 
