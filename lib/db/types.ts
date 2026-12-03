@@ -5,6 +5,7 @@ export interface Site {
   location: string;
   github: string;
   linkedin: string;
+  instagram: string;
   siteUrl: string;
 }
 

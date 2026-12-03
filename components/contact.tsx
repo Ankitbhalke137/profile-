@@ -34,6 +34,7 @@ export function Contact({ site, nav }: ContactProps) {
   const location = site?.location ?? "Pune, India";
   const githubUrl = site?.github ?? "https://github.com/Ankitbhalke137";
   const linkedinUrl = site?.linkedin ?? "#";
+  const instagramUrl = site?.instagram ?? "#";
 
   const handleChange = (field: keyof ContactFormValues, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -101,6 +102,15 @@ export function Contact({ site, nav }: ContactProps) {
             >
               <AtSign className="size-3.5" />
               LinkedIn
+            </a>
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2 hover:text-accent transition-colors"
+            >
+              <InstagramIcon className="size-3.5" />
+              Instagram
             </a>
           </div>
         </div>
@@ -241,6 +251,25 @@ function MapPinIcon({ className }: { className: string }) {
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ className }: { className: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 11.37 16H4.25" />
+      <circle cx="12" cy="12" r="3" />
     </svg>
   );
 }

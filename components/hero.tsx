@@ -30,6 +30,7 @@ export function Hero({ site, stats, nav }: HeroProps) {
   const githubUrl = site?.github ?? "https://github.com/Ankitbhalke137";
   const email = site?.email ?? "bhalkeankit@gmail.com";
   const location = site?.location ?? "Pune, India";
+  const instagramUrl = site?.instagram ?? "#";
 
   return (
     <section className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36">
@@ -102,6 +103,15 @@ export function Hero({ site, stats, nav }: HeroProps) {
                 className="grid size-11 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-colors hover:border-line-strong hover:text-ink"
               >
                 <GitFork className="size-4" />
+              </a>
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="grid size-11 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-colors hover:border-line-strong hover:text-ink"
+              >
+                <InstagramIcon className="size-4" />
               </a>
             </motion.div>
 
@@ -185,5 +195,24 @@ function Terminal() {
         </div>
       </div>
     </div>
+  );
+}
+
+function InstagramIcon({ className }: { className: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 11.37 16H4.25" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
   );
 }

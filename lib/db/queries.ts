@@ -32,6 +32,7 @@ export async function getSite(): Promise<{
   location: string;
   github: string;
   linkedin: string;
+  instagram: string;
   siteUrl: string;
 } | null> {
   return safeQuery(async () => {
@@ -52,6 +53,7 @@ export async function getSite(): Promise<{
       location: string;
       github: string;
       linkedin: string;
+      instagram: string;
       siteUrl: string;
     };
   }, null);
