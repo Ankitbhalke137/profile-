@@ -133,7 +133,10 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-xs text-muted-2">
-          Need access? Contact the site owner.
+          Don't have an account?{" "}
+          <Link href="/sign-up" className="text-accent hover:text-accent/80">
+            Create one
+          </Link>
         </p>
 
         <p className="text-center text-xs text-muted-2">
