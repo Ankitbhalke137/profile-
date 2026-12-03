@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -95,6 +96,15 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrains.variable} min-h-screen bg-bg font-sans text-ink antialiased`}
       >
+        {process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID && (
+          <Script
+            strategy="beforeInteractive"
+            id="clarity-tag"
+            dangerouslySetInnerHTML={{
+              __html: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/${process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID}";y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","${process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID}");`,
+            }}
+          />
+        )}
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
@@ -111,7 +121,7 @@ export default function RootLayout({
           <CursorGlow />
           <Nav />
           <CommandPalette />
-          <TelegramTracker />
+          {process.env.NODE_ENV === "production" && <TelegramTracker />}
           <main id="main">{children}</main>
           <Footer />
         </ThemeProvider>
