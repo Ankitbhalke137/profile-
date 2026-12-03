@@ -1,0 +1,24 @@
+{
+  "slug": "eduspear",
+  "title": "Eduspear",
+  "tagline": "An encrypted campus network for chat, files, and study sessions.",
+  "description": "A real-time educational collaboration platform with end-to-end encrypted messaging, encrypted file sharing, code snippets, multiplayer games, and a study hub.",
+  "year": "2026",
+  "category": "Security",
+  "stack": ["React 19", "Node.js", "Express 5", "Socket.io", "Web Crypto", "AES-GCM"],
+  "highlights": [
+    "ECDH P-256 key exchange for direct messages, with PBKDF2-derived AES-GCM keys for lobby chat.",
+    "Encrypted file sharing up to 10MB and end-to-end encrypted code snippets.",
+    "Typing indicators, read receipts, and a global encrypted lobby.",
+    "Multiplayer Tic-Tac-Toe, Connect 4, and Rock Paper Scissors.",
+    "Study hub with trivia and flashcards plus built-in rate limiting."
+  ],
+  "challenge": "The privacy model had to be real, not a badge. Key exchange happens client-side with the Web Crypto API and the server only relays ciphertext. Group lobby chat uses a PBKDF2-derived key while DMs use per-conversation ECDH keys.",
+  "links": {
+    "live": "https://fun-chat-wnow.onrender.com/",
+    "source": "https://github.com/Ankitbhalke137/Eduspear"
+  },
+  "visual": "eduspear",
+  "span": "lg:col-span-5",
+  "featured": true
+}

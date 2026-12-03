@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import type { Project } from "@/lib/data";
+import type { Project, ProjectVisual as ProjectVisualType } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { ProjectVisual } from "./project-visual";
 
@@ -36,7 +36,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
     >
       <div className="p-2 sm:p-2.5">
         <div className="overflow-hidden rounded-xl transition-transform duration-700 ease-out group-hover:scale-[1.015]">
-          <ProjectVisual kind={project.visual} />
+          <ProjectVisual kind={project.visual as ProjectVisualType} />
         </div>
       </div>
 

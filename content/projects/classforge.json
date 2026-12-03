@@ -1,0 +1,23 @@
+{
+  "slug": "classforge",
+  "title": "ClassForge",
+  "tagline": "Multi-tenant school ERP that runs an entire campus from one deployment.",
+  "description": "A production school ERP where a platform admin provisions schools and each school runs its own students, staff, and operations. Built on real PostgreSQL data with tenant-aware auth, role-based access, and a single Next.js codebase.",
+  "year": "2026",
+  "category": "Full-stack",
+  "stack": ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Tailwind CSS", "Zod", "Playwright"],
+  "highlights": [
+    "Tenant isolation with school-scoped routing, server-side authorization, and PostgreSQL row-level security.",
+    "Role-based access for platform admins, school admins, teachers, and students.",
+    "Security hardening: CSRF protection, rate limiting, Zod validation, and bcrypt password hashing.",
+    "Prisma migrations, seed scripts, and Playwright checks for critical flows."
+  ],
+  "challenge": "The hard part was tenant isolation. Every query has to be scoped to the current school while still letting the platform admin cross tenant boundaries. I combined school-slug routing, server-side authorization checks, and PostgreSQL RLS so a missing WHERE clause cannot leak another school's data.",
+  "links": {
+    "live": "https://project-classforge.vercel.app",
+    "source": "https://github.com/Ankitbhalke137/Project-_Classforge"
+  },
+  "visual": "classforge",
+  "span": "lg:col-span-7",
+  "featured": true
+}

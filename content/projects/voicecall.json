@@ -1,0 +1,24 @@
+{
+  "slug": "voicecall",
+  "title": "VoiceCall",
+  "tagline": "Browser-based voice calling that feels native — no installs, no app store.",
+  "description": "A production-grade PWA for peer-to-peer voice calls with accounts, contacts, presence, push notifications, and a full call state machine. Self-hosted with zero third-party realtime services.",
+  "year": "2026",
+  "category": "Realtime",
+  "stack": ["WebRTC", "WebSocket", "JWT", "SQLite", "Web Push", "Zustand", "React"],
+  "highlights": [
+    "Peer-to-peer audio calling on desktop and mobile with WebRTC.",
+    "JWT accounts, contact search, and live online presence over WebSockets.",
+    "Web Push notifications ring even when the app is closed, with Answer and Decline actions.",
+    "Explicit call state machine: IDLE → RINGING → CONNECTED → RECONNECTING → TERMINATED.",
+    "Telegram bot logs every call with duration and status."
+  ],
+  "challenge": "Calls need to survive the messy middle: ringing, reconnects, offline callees, and suspended tabs. I modeled the lifecycle as an explicit Zustand state machine and buffered incoming calls for 60 seconds so answering from a push notification still connects.",
+  "links": {
+    "live": "https://ankitbhalke137.github.io/voicecall-pwa/",
+    "source": "https://github.com/Ankitbhalke137/voicecall-pwa"
+  },
+  "visual": "voicecall",
+  "span": "lg:col-span-5",
+  "featured": true
+}

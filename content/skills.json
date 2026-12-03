@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Languages",
+    "icon": "code",
+    "skills": ["TypeScript", "JavaScript", "Python", "SQL", "HTML", "CSS"]
+  },
+  {
+    "title": "Frontend",
+    "icon": "layout",
+    "skills": ["React", "Next.js", "Tailwind CSS", "Framer Motion", "Vite", "Responsive UI"]
+  },
+  {
+    "title": "Backend",
+    "icon": "server",
+    "skills": ["Node.js", "Express", "PostgreSQL", "Prisma", "MongoDB", "REST APIs", "Socket.io"]
+  },
+  {
+    "title": "Realtime & Security",
+    "icon": "shield",
+    "skills": ["WebRTC", "WebSocket", "Web Crypto", "JWT", "Web Push", "E2EE"]
+  },
+  {
+    "title": "Tools",
+    "icon": "wrench",
+    "skills": ["Git", "GitHub", "Linux", "Playwright", "Postman", "Vercel"]
+  },
+  {
+    "title": "Foundations",
+    "icon": "book",
+    "skills": ["Data Structures", "Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks"]
+  }
+]

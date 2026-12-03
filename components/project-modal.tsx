@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check, GitFork, X } from "lucide-react";
-import type { Project } from "@/lib/data";
+import type { Project, ProjectVisual as ProjectVisualType } from "@/lib/data";
 import { ProjectVisual } from "./project-visual";
 
 type ProjectModalProps = {
@@ -70,7 +70,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             <div className="p-3 sm:p-4">
-              <ProjectVisual kind={project.visual} />
+              <ProjectVisual kind={project.visual as ProjectVisualType} />
             </div>
 
             <div className="px-5 pb-8 pt-2 sm:px-8">

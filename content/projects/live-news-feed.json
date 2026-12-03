@@ -1,0 +1,23 @@
+{
+  "slug": "live-news-feed",
+  "title": "Chronicle News",
+  "tagline": "A framework-free news reader built like a small frontend system.",
+  "description": "A live news aggregator in vanilla JavaScript with a deliberate data/render/controller split, debounced search, bookmarks, auto-refresh, and a persisted theme.",
+  "year": "2026",
+  "category": "Frontend",
+  "stack": ["HTML", "CSS", "JavaScript", "ES Modules", "NewsData.io"],
+  "highlights": [
+    "Clean ES6 module architecture: api.js, render.js, and app.js.",
+    "Debounced keyword search, category tabs, and pagination.",
+    "Bookmarks and dark mode persisted in localStorage.",
+    "60-second auto-refresh with a new-content banner.",
+    "Loading, error, and empty states for every request."
+  ],
+  "challenge": "No framework means no free state management. I split the app into network, DOM, and controller modules so each layer stayed predictable as features stacked up, and every async path had an explicit UI state.",
+  "links": {
+    "live": "https://ankitbhalke137.github.io/LIVE-NEWS-FEED/",
+    "source": "https://github.com/Ankitbhalke137/LIVE-NEWS-FEED"
+  },
+  "visual": "news",
+  "span": "lg:col-span-7"
+}

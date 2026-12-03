@@ -1,0 +1,23 @@
+{
+  "slug": "expense-tracker",
+  "title": "CapitalControl",
+  "tagline": "A finance dashboard that turns a ledger into decisions.",
+  "description": "A complete expense tracker with CRUD transactions, category budgets, CSV export, and a Chart.js analytics dashboard — all in vanilla JS with localStorage persistence.",
+  "year": "2026",
+  "category": "Frontend",
+  "stack": ["HTML", "CSS", "JavaScript", "Chart.js", "localStorage"],
+  "highlights": [
+    "Real-time dashboard with income, expenses, balance, and month-over-month growth.",
+    "Full transaction ledger with filtering, search, and CSV export.",
+    "Category budgets with over-budget alerts and month-end forecasting.",
+    "Savings rate, cash-flow trends, and category breakdown charts.",
+    "Responsive sidebar and mobile drawer."
+  ],
+  "challenge": "The interesting part was keeping derived analytics consistent after every CRUD action without a state library. I centralized mutations and recomputed the dashboard from a single ledger source of truth.",
+  "links": {
+    "live": "https://ankitbhalke137.github.io/Expense-tracker/",
+    "source": "https://github.com/Ankitbhalke137/Expense-tracker"
+  },
+  "visual": "finance",
+  "span": "lg:col-span-6"
+}

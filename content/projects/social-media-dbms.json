@@ -1,0 +1,21 @@
+{
+  "slug": "social-media-dbms",
+  "title": "Social Graph DBMS",
+  "tagline": "A normalized MySQL schema for a full social platform.",
+  "description": "A database design capstone covering users, posts, comments, DMs, hashtags, groups, follows, and engagement — normalized to 3NF with views, triggers, and analytics.",
+  "year": "2026",
+  "category": "Database",
+  "stack": ["MySQL", "SQL", "ER Modeling", "Database Design"],
+  "highlights": [
+    "Third normal form schema with a complete ER diagram and data dictionary.",
+    "Advanced SQL views, triggers, and engagement analytics.",
+    "Many-to-many modeling for follows, memberships, likes, and hashtags.",
+    "Seed data and a reproducible setup guide."
+  ],
+  "challenge": "Modeling many-to-many social relationships cleanly was the core exercise: follows, group memberships, likes, and hashtags each needed their own join table without duplicating source-of-truth data.",
+  "links": {
+    "source": "https://github.com/Ankitbhalke137/social-media-dbms"
+  },
+  "visual": "dbms",
+  "span": "lg:col-span-6"
+}

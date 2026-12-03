@@ -1,0 +1,25 @@
+[
+  {
+    "role": "Full Stack Developer Intern",
+    "company": "nwo",
+    "location": "Pune, India",
+    "period": "2026 — Present",
+    "summary": "Building a blog CMS inside a Turborepo monorepo with a React + Vite frontend and an Express + TypeScript backend.",
+    "points": [
+      "Work across a shared UI package, frontend app, and API in a TypeScript monorepo.",
+      "Follow a feature → develop → main branch workflow with reviewed pull requests.",
+      "Ship dashboard and content workflows used by the editorial team."
+    ]
+  },
+  {
+    "role": "YIIC Intern",
+    "company": "Scaler School of Technology",
+    "location": "Remote",
+    "period": "Mar 2025 — Jul 2025",
+    "summary": "Selected for Scaler's Young Innovators Internship Cohort and worked through real-world product problem statements.",
+    "points": [
+      "Built and presented web prototypes in a cohort-based engineering program.",
+      "Collaborated on problem framing, implementation, and demo delivery."
+    ]
+  }
+]
