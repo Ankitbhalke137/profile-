@@ -18,7 +18,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/sign-in", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -133,10 +133,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-xs text-muted-2">
-          Don't have an account?{" "}
-          <Link href="/sign-up" className="text-accent hover:text-accent/80">
-            Create one
-          </Link>
+          Need access? Contact the site owner.
         </p>
 
         <p className="text-center text-xs text-muted-2">

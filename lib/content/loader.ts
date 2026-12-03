@@ -3,7 +3,6 @@
 import * as fs from "fs/promises";
 import * as path from "path";
 import { z } from "zod";
-import { cookies } from "next/headers";
 import {
   ProjectSchema,
   SiteSchema,
@@ -20,7 +19,7 @@ import {
   type Education,
   type Stat,
 } from "@/lib/content/schemas";
-import { auth } from "@/lib/auth";
+import { getAdminSession } from "@/lib/auth";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const PROJECTS_DIR = path.join(CONTENT_DIR, "projects");
@@ -30,25 +29,11 @@ const PROJECTS_DIR = path.join(CONTENT_DIR, "projects");
 /* ------------------------------------------------------------------ */
 
 async function requireAuth(): Promise<{ ok: true } | { ok: false; error: string }> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("better-auth.session");
-  if (!sessionCookie) {
+  const email = await getAdminSession();
+  if (!email) {
     return { ok: false, error: "Unauthorized: please sign in to access the CMS." };
   }
-
-  try {
-    const session = await auth.api.getSession({
-      headers: {
-        cookie: cookieStore.toString(),
-      },
-    });
-    if (!session) {
-      return { ok: false, error: "Unauthorized: invalid session." };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "Unauthorized: session validation failed." };
-  }
+  return { ok: true };
 }
 
 /* ------------------------------------------------------------------ */

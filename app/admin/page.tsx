@@ -253,17 +253,17 @@ export default function AdminPage() {
   // Check session on mount
   useEffect(() => {
     let mounted = true;
-    fetch("/api/auth/session", {
+    fetch("/api/session", {
       credentials: "include",
     })
       .then((res) => res.json())
       .then((data: any) => {
         if (!mounted) return;
-        if (data.session) {
+        if (data.authenticated) {
           setSession({
-            id: data.session.user.id,
-            email: data.session.user.email,
-            name: data.session.user.name,
+            id: "admin",
+            email: data.email,
+            name: data.email,
           });
         } else {
           router.push("/login");
@@ -340,9 +340,8 @@ export default function AdminPage() {
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/auth/sign-out", {
+      await fetch("/api/logout", {
         method: "POST",
-        credentials: "include",
       });
     } catch {
       // ignore errors

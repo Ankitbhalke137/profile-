@@ -3,24 +3,14 @@ import { db } from "@/lib/db";
 import { projects, githubSyncLog } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { createGitHubSyncLogAction } from "@/lib/db/mutations";
-import { cookies } from "next/headers";
-import { auth } from "@/lib/auth";
+import { getAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 async function requireAuth(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("better-auth.session");
-  if (!sessionCookie) return false;
-  try {
-    const session = await auth.api.getSession({
-      headers: { cookie: cookieStore.toString() },
-    });
-    return !!session;
-  } catch {
-    return false;
-  }
+  const email = await getAdminSession();
+  return !!email;
 }
 
 export async function POST(req: Request) {

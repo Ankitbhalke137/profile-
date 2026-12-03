@@ -1,10 +1,8 @@
-import { auth } from "@/lib/auth";
+import { getAdminSession } from "@/lib/auth";
 import { NextResponse, NextRequest } from "next/server";
 
 export async function middleware(req: NextRequest) {
-  const session = await auth.api.getSession({
-    headers: req.headers,
-  });
+  const session = await getAdminSession();
 
   const isAdminRoute = req.nextUrl.pathname.startsWith("/admin");
   const isAuthRoute = req.nextUrl.pathname.startsWith("/login");

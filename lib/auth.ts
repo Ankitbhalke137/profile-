@@ -1,55 +1,70 @@
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
-import {
-  user,
-  session,
-  account,
-  verification,
-} from "@/auth-schema";
+import { cookies } from "next/headers";
 
-let sql: ReturnType<typeof neon> | null = null;
-let _db: ReturnType<typeof drizzle> | null = null;
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const SESSION_COOKIE = "admin_session";
 
-function getDb() {
-  if (!_db) {
-    if (!process.env.DATABASE_URL) {
-      throw new Error(
-        "DATABASE_URL is not set. Add it to .env.local (Neon connection string).",
-      );
-    }
-    sql = neon(process.env.DATABASE_URL);
-    _db = drizzle(sql);
+/**
+ * Verify admin credentials against environment variables.
+ */
+export function verifyAdmin(email: string, password: string): boolean {
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    return false;
   }
-  return _db;
+  return email === ADMIN_EMAIL && password === ADMIN_PASSWORD;
 }
 
-export const auth = betterAuth({
-  database: drizzleAdapter(getDb(), {
-    provider: "pg",
-    schema: {
-      user,
-      session,
-      account,
-      verification,
-    },
-  }),
-  secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-  emailAndPassword: {
-    enabled: true,
-    requireEmailVerification: false,
-  },
-  session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 days
-    updateAge: 60 * 60 * 24, // refresh every day
-  },
-});
-
-export type Session = Awaited<ReturnType<typeof auth.api.getSession>> extends {
-  session: infer S;
+/**
+ * Generate a random session token (Edge-compatible).
+ */
+function createSessionToken(): string {
+  const array = new Uint8Array(32);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(array);
+  } else {
+    for (let i = 0; i < 32; i++) {
+      array[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(array, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-  ? S
-  : never;
-export type User = Session extends { user: infer U } ? U : never;
+
+/**
+ * Get the authenticated admin email from cookies, or null.
+ */
+export async function getAdminSession(): Promise<string | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return null;
+  return ADMIN_EMAIL;
+}
+
+/**
+ * Set the admin session cookie.
+ */
+export async function setAdminSession(): Promise<void> {
+  const cookieStore = await cookies();
+  const token = createSessionToken();
+  cookieStore.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60, // 7 days
+  });
+}
+
+/**
+ * Clear the admin session cookie.
+ */
+export async function clearAdminSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+}

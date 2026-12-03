@@ -13,9 +13,8 @@ import {
   linkedinPosts,
   githubSyncLog,
 } from "@/lib/db/schema";
-import { cookies } from "next/headers";
+import { getAdminSession } from "@/lib/auth";
 import { eq } from "drizzle-orm";
-import { auth } from "@/lib/auth";
 import { z } from "zod";
 
 /* ------------------------------------------------------------------ */
@@ -23,25 +22,11 @@ import { z } from "zod";
 /* ------------------------------------------------------------------ */
 
 async function requireAuth(): Promise<{ ok: true } | { ok: false; error: string }> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("better-auth.session");
-  if (!sessionCookie) {
+  const email = await getAdminSession();
+  if (!email) {
     return { ok: false, error: "Unauthorized: please sign in." };
   }
-
-  try {
-    const session = await auth.api.getSession({
-      headers: {
-        cookie: cookieStore.toString(),
-      },
-    });
-    if (!session) {
-      return { ok: false, error: "Unauthorized: invalid session." };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "Unauthorized: session validation failed." };
-  }
+  return { ok: true };
 }
 
 /* ------------------------------------------------------------------ */
