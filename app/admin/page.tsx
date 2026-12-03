@@ -298,19 +298,7 @@ export default function AdminPage() {
     setUpdateSuccess(null);
   }, [selected]);
 
-  if (!sessionChecked) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-bg">
-        <div className="flex flex-col items-center gap-4 text-muted">
-          <span className="flex size-8 items-center rounded-full border border-line p-2 text-accent animate-spin">
-            <Plus className="size-4" />
-          </span>
-          <p>Loading session…</p>
-        </div>
-      </div>
-    );
-  }
-
+  // Callbacks (must be before any conditional return)
   const resetForm = useCallback(() => {
     setMode("create");
     setSelected(null);
@@ -364,6 +352,19 @@ export default function AdminPage() {
       setDeletePending(false);
     }
   };
+
+  if (!sessionChecked) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-bg">
+        <div className="flex flex-col items-center gap-4 text-muted">
+          <span className="flex size-8 items-center rounded-full border border-line p-2 text-accent animate-spin">
+            <Plus className="size-4" />
+          </span>
+          <p>Loading session…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-bg text-ink">
