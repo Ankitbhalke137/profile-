@@ -280,6 +280,24 @@ export default function AdminPage() {
     };
   }, [router]);
 
+  // Load projects (only after session is checked)
+  useEffect(() => {
+    if (!sessionChecked) return;
+    let mounted = true;
+    getProjects().then((ps) => {
+      if (mounted) setProjects(ps);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [sessionChecked]);
+
+  // Clear messages when selection changes
+  useEffect(() => {
+    setCreateSuccess(null);
+    setUpdateSuccess(null);
+  }, [selected]);
+
   if (!sessionChecked) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-bg">
@@ -292,23 +310,6 @@ export default function AdminPage() {
       </div>
     );
   }
-
-  // Load projects
-  useEffect(() => {
-    let mounted = true;
-    getProjects().then((ps) => {
-      if (mounted) setProjects(ps);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  // Clear messages when selection changes
-  useEffect(() => {
-    setCreateSuccess(null);
-    setUpdateSuccess(null);
-  }, [selected]);
 
   const resetForm = useCallback(() => {
     setMode("create");
