@@ -14,7 +14,7 @@ import {
   LogOutIcon,
 } from "@/components/icons";
 
-export default async function AdminPage() {
+export default function AdminPage() {
   const [site, setSite] = useState<any>(null);
   const [stats, setStats] = useState<any[]>([]);
   const [nav, setNav] = useState<any[]>([]);

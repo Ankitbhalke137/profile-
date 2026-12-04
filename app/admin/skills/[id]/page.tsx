@@ -1,6 +1,27 @@
+"use client";
+
 import { getSkills } from "@/lib/db/queries";
 import Link from "next/link";
 import { SaveIcon, XIcon, ArrowUpRightIcon } from "@/components/icons";
+import { useEffect, useState } from "react";
+
+function PlusIcon({ className }: { className: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <line x1="12" x2="12" y1="5" y2="19" />
+      <line x1="5" x2="19" y1="12" y2="12" />
+    </svg>
+  );
+}
 
 export default async function AdminSkillEditPage({
   params,
@@ -8,15 +29,42 @@ export default async function AdminSkillEditPage({
   params: { id: string };
 }) {
   const isNew = params.id === "new";
-  const skills = await getSkills();
-  const group = isNew ? null : skills.find((s) => s.id === parseInt(params.id, 10));
+  const [skills, setSkills] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    let mounted = true;
+    getSkills().then((s) => {
+      if (mounted) setSkills(s);
+      setLoading(false);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const group = isNew ? null : skills.find((s) => s.id === parseInt(params.id, 10));
   const initialValues = group || {
     title: "",
     icon: "",
     skills: [],
     order: 0,
   };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-bg text-ink">
+        <div className="flex items-center justify-center h-screen">
+          <div className="flex flex-col items-center gap-4 text-muted">
+            <span className="flex size-8 items-center rounded-full border border-line p-2 text-accent animate-spin">
+              <PlusIcon className="size-4" />
+            </span>
+            <p>Loading…</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-bg text-ink">
