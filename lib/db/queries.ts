@@ -13,6 +13,10 @@ import {
 } from "@/lib/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
 
+/* ------------------------------------------------------------------ */
+/*  Safe query helper                                                 */
+/* ------------------------------------------------------------------ */
+
 async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await fn();

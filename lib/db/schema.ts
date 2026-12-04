@@ -102,7 +102,7 @@ export const githubSyncLog = pgTable("github_sync_log", {
 });
 
 /* ------------------------------------------------------------------ */
-/*  Images (stored in Neon as bytea)                                  */
+/*  Images (stored in Neon as base64 text)                            */
 /* ------------------------------------------------------------------ */
 
 export const images = pgTable("images", {
