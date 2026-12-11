@@ -8,8 +8,8 @@ export function CursorGlow() {
   const [enabled, setEnabled] = useState(false);
   const x = useMotionValue(-300);
   const y = useMotionValue(-300);
-  const sx = useSpring(x, { stiffness: 90, damping: 24, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 90, damping: 24, mass: 0.4 });
+  const sx = useSpring(x, { stiffness: 95, damping: 24, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 95, damping: 24, mass: 0.4 });
 
   useEffect(() => {
     if (reduce) return;
@@ -30,12 +30,12 @@ export function CursorGlow() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed z-0 hidden h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-[80px] md:block"
+      className="pointer-events-none fixed z-0 hidden h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-[95px] md:block"
       style={{
         left: sx,
         top: sy,
         background:
-          "radial-gradient(circle, var(--glow) 0%, transparent 68%)",
+          "radial-gradient(circle at 35% 35%, rgba(79,70,229,0.16) 0%, rgba(124,58,237,0.12) 35%, rgba(249,115,22,0.1) 65%, transparent 80%)",
       }}
     />
   );

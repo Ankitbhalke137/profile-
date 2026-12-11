@@ -67,7 +67,7 @@ export function Nav() {
           className={cn(
             "flex h-16 items-center justify-between rounded-2xl border px-3 transition-all duration-300 sm:px-4",
             scrolled
-              ? "border-line bg-bg/80 shadow-[0_10px_40px_rgba(0,0,0,0.18)] backdrop-blur-xl"
+              ? "border-line bg-surface/85 shadow-[0_12px_40px_-10px_rgba(79,70,229,0.12)] backdrop-blur-xl"
               : "border-transparent bg-transparent",
           )}
         >
@@ -77,11 +77,11 @@ export function Nav() {
             aria-label="Ankit Bhalke — home"
             onClick={() => setOpen(false)}
           >
-            <span className="grid size-9 place-items-center rounded-xl border border-accent/30 bg-accent-soft font-mono text-[13px] font-semibold text-accent transition-transform duration-300 group-hover:-rotate-6">
+            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 font-mono text-[13px] font-semibold text-white shadow-md shadow-indigo-500/20 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
               AB
             </span>
             <span className="hidden leading-tight sm:block">
-              <span className="block text-[13px] font-medium tracking-[-0.01em]">
+              <span className="block text-[13px] font-semibold tracking-[-0.01em] text-ink">
                 Ankit Bhalke
               </span>
               <span className="block font-mono text-[9px] uppercase tracking-[0.22em] text-muted">
@@ -99,15 +99,15 @@ export function Nav() {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "relative rounded-full px-3 py-2 text-[13px] transition-colors",
-                    isActive ? "text-ink" : "text-muted hover:text-ink",
+                    "relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors",
+                    isActive ? "text-accent" : "text-muted hover:text-ink",
                   )}
                 >
                   {link.label}
                   {isActive ? (
                     <motion.span
                       layoutId="nav-active"
-                      className="absolute inset-x-2 -bottom-0.5 h-px bg-accent"
+                      className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-orange-500"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   ) : null}
@@ -117,10 +117,10 @@ export function Nav() {
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="mr-1 hidden items-center gap-2 rounded-full border border-green/20 bg-green/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-green xl:flex">
+            <span className="mr-1 hidden items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400 xl:flex">
               <span className="relative flex size-1.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-green opacity-60" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-green" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
               </span>
               Open to SDE internships
             </span>
@@ -128,7 +128,7 @@ export function Nav() {
             <button
               type="button"
               onClick={openCommand}
-              className="hidden items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 font-mono text-[10px] text-muted transition-colors hover:border-line-strong hover:text-ink md:flex"
+              className="hidden items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 font-mono text-[10px] text-muted transition-colors hover:border-accent/40 hover:text-ink md:flex"
               aria-label="Open command palette"
             >
               <Command className="size-3" />
@@ -139,7 +139,7 @@ export function Nav() {
 
             <Link
               href="/resume"
-              className="hidden items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[12px] font-semibold text-[#171208] transition-transform hover:-translate-y-0.5 sm:flex"
+              className="hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 px-4 py-2 text-[12px] font-semibold text-white shadow-md shadow-indigo-500/25 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/30 sm:flex"
             >
               Resume
               <ArrowUpRight className="size-3.5" />
@@ -169,17 +169,17 @@ export function Nav() {
             transition={{ duration: 0.22 }}
             className="container-x lg:hidden"
           >
-            <div className="mt-2 rounded-2xl border border-line bg-bg/95 p-4 shadow-2xl backdrop-blur-xl">
+            <div className="mt-2 rounded-2xl border border-line bg-surface/95 p-4 shadow-2xl backdrop-blur-xl">
               <nav className="flex flex-col" aria-label="Mobile">
                 {navLinks.map((link, index) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between border-b border-line py-3.5 text-lg tracking-[-0.02em] text-ink last:border-none"
+                    className="flex items-center justify-between border-b border-line py-3.5 text-lg font-medium tracking-[-0.02em] text-ink last:border-none"
                   >
                     <span>{link.label}</span>
-                    <span className="font-mono text-[10px] text-muted">
+                    <span className="font-mono text-[10px] text-accent">
                       0{index + 1}
                     </span>
                   </Link>
@@ -189,7 +189,7 @@ export function Nav() {
                 <Link
                   href="/resume"
                   onClick={() => setOpen(false)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-[#171208]"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-semibold text-white"
                 >
                   Resume
                   <ArrowUpRight className="size-4" />
@@ -198,13 +198,13 @@ export function Nav() {
                   href={site.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xl border border-line px-4 py-3 text-sm text-muted"
+                  className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm font-medium text-ink"
                 >
                   GitHub
                 </a>
               </div>
-              <p className="mt-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-green">
-                <span className="size-1.5 rounded-full bg-green" />
+              <p className="mt-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
+                <span className="size-1.5 rounded-full bg-emerald-500" />
                 Open to SDE internships
               </p>
             </div>

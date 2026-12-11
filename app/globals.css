@@ -2,46 +2,51 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --bg: #08080a;
-  --surface: #101013;
-  --surface-2: #15151a;
-  --surface-3: #1b1b21;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --ink: #f2f0ea;
-  --muted: #9a978f;
-  --muted-2: #6f6c65;
-  --accent: #f5c56b;
-  --accent-2: #e0a33e;
-  --accent-soft: rgba(245, 197, 107, 0.12);
-  --green: #6ee7a8;
-  --red: #f28b82;
-  --grid: rgba(255, 255, 255, 0.035);
-  --glow: rgba(245, 197, 107, 0.11);
-  --shadow-card: 0 24px 80px rgba(0, 0, 0, 0.35);
-  --gradient-accent: linear-gradient(135deg, #fbe7bc 0%, #f5c56b 45%, #d9953a 100%);
+:root,
+.light {
+  --bg: #fafafc;
+  --surface: #ffffff;
+  --surface-2: #f4f5fb;
+  --surface-3: #eceef8;
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --ink: #0f172a;
+  --muted: #475569;
+  --muted-2: #64748b;
+  --accent: #4f46e5;
+  --accent-2: #7c3aed;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --green: #10b981;
+  --coral: #f97316;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --grid: rgba(79, 70, 229, 0.045);
+  --glow: rgba(79, 70, 229, 0.14);
+  --shadow-card: 0 20px 60px -15px rgba(79, 70, 229, 0.14), 0 8px 24px -8px rgba(15, 23, 42, 0.06);
+  --gradient-accent: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #f97316 100%);
 }
 
-.light {
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --surface-2: #fbfaf7;
-  --surface-3: #f1eee7;
-  --line: rgba(20, 18, 12, 0.1);
-  --line-strong: rgba(20, 18, 12, 0.18);
-  --ink: #14130f;
-  --muted: #6b675e;
-  --muted-2: #8a857a;
-  --accent: #a96a10;
-  --accent-2: #8a5209;
-  --accent-soft: rgba(169, 106, 16, 0.1);
-  --green: #0f8a5f;
-  --red: #c0392b;
-  --grid: rgba(20, 18, 12, 0.045);
-  --glow: rgba(169, 106, 16, 0.1);
-  --shadow-card: 0 24px 80px rgba(60, 45, 20, 0.12);
-  --gradient-accent: linear-gradient(135deg, #b8760f 0%, #a96a10 55%, #8a5209 100%);
+.dark {
+  --bg: #08080f;
+  --surface: #11111a;
+  --surface-2: #171724;
+  --surface-3: #1e1e2e;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.17);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+  --accent: #818cf8;
+  --accent-2: #a78bfa;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --green: #34d399;
+  --coral: #fb923c;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --grid: rgba(129, 140, 248, 0.05);
+  --glow: rgba(129, 140, 248, 0.16);
+  --shadow-card: 0 24px 80px rgba(0, 0, 0, 0.45);
+  --gradient-accent: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #fb923c 100%);
 }
 
 @theme inline {
@@ -58,6 +63,8 @@
   --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
   --color-green: var(--green);
+  --color-coral: var(--coral);
+  --color-amber: var(--amber);
   --color-red: var(--red);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
@@ -85,7 +92,7 @@
 
   ::selection {
     background: var(--accent);
-    color: #0a0a0c;
+    color: #ffffff;
   }
 
   :focus-visible {
@@ -142,27 +149,56 @@
     background-image:
       linear-gradient(to right, var(--grid) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-    background-size: 64px 64px;
+    background-size: 56px 56px;
   }
 
   .bg-dots {
-    background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid) 1.25px, transparent 1.25px);
     background-size: 18px 18px;
   }
 
   .hero-glow {
     background:
-      radial-gradient(600px 420px at 18% 12%, var(--glow), transparent 65%),
-      radial-gradient(520px 380px at 85% 8%, rgba(110, 231, 168, 0.05), transparent 65%);
+      radial-gradient(640px 460px at 78% 22%, rgba(79, 70, 229, 0.14), transparent 65%),
+      radial-gradient(520px 400px at 90% 55%, rgba(249, 115, 22, 0.12), transparent 65%),
+      radial-gradient(480px 360px at 55% 75%, rgba(16, 185, 129, 0.1), transparent 65%),
+      radial-gradient(500px 360px at 14% 16%, rgba(124, 58, 237, 0.08), transparent 65%);
+  }
+
+  .aura-mesh {
+    background:
+      radial-gradient(circle at 18% 20%, rgba(79, 70, 229, 0.12), transparent 45%),
+      radial-gradient(circle at 82% 28%, rgba(249, 115, 22, 0.1), transparent 45%),
+      radial-gradient(circle at 52% 85%, rgba(16, 185, 129, 0.09), transparent 50%);
+  }
+
+  .aura-border {
+    position: relative;
+  }
+
+  .aura-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.35), rgba(124, 58, 237, 0.25), rgba(249, 115, 22, 0.35), rgba(16, 185, 129, 0.3));
+    opacity: 0.45;
+    transition: opacity 0.3s ease;
+  }
+
+  .aura-border:hover::before {
+    opacity: 0.9;
   }
 
   .card-glow {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), var(--shadow-card);
+    box-shadow: var(--shadow-card);
   }
 
   .surface-card {
     background: var(--surface);
     border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
   }
 
   .noise::after {
@@ -170,7 +206,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.035;
+    opacity: 0.025;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: overlay;
   }
@@ -195,6 +231,14 @@
 
   .animate-float {
     animation: float 7s ease-in-out infinite;
+  }
+
+  .animate-float-slow {
+    animation: float 9s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 5s ease-in-out infinite;
   }
 
   .animate-shimmer {
@@ -247,6 +291,18 @@
   }
 }
 
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
 @keyframes shimmer {
   from {
     background-position: 200% 0;
@@ -294,8 +350,8 @@
     --ink: #101010;
     --muted: #555555;
     --muted-2: #777777;
-    --accent: #8a5209;
-    --accent-soft: #f5efe3;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
     --shadow-card: none;
   }
 

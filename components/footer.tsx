@@ -33,15 +33,18 @@ export function Footer({ site, nav }: FooterProps) {
   const email = site?.email ?? "bhalkeankit@gmail.com";
 
   return (
-    <footer className="no-print border-t border-line">
+    <footer className="no-print relative overflow-hidden border-t border-line bg-surface">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
       <div className="container-x py-10">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
-              <span className="grid size-9 place-items-center rounded-xl border border-accent/30 bg-accent-soft font-mono text-[13px] font-semibold text-accent">
+              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 font-mono text-[13px] font-semibold text-white shadow-sm">
                 AB
               </span>
-              <span className="text-sm font-medium">{site?.name ?? "Ankit Bhalke"}</span>
+              <span className="text-sm font-semibold text-ink">
+                {site?.name ?? "Ankit Bhalke"}
+              </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
               Software engineer in Pune, building full-stack products and
@@ -54,14 +57,14 @@ export function Footer({ site, nav }: FooterProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm text-muted transition-colors hover:text-ink"
+                className="text-sm font-medium text-muted transition-colors hover:text-accent"
               >
                 {link.label}
               </Link>
             ))}
             <Link
               href="/resume"
-              className="text-sm text-muted transition-colors hover:text-ink"
+              className="text-sm font-medium text-muted transition-colors hover:text-accent"
             >
               Resume
             </Link>
@@ -71,7 +74,7 @@ export function Footer({ site, nav }: FooterProps) {
         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-2">
             © {new Date().getFullYear()} {site?.name ?? "Ankit Bhalke"} ·
-            Built with Next.js
+            Built with Next.js &amp; Motion
           </p>
           <div className="flex items-center gap-2">
             <a
@@ -79,7 +82,7 @@ export function Footer({ site, nav }: FooterProps) {
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
-              className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+              className="grid size-9 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all hover:-translate-y-0.5 hover:border-indigo-500/40 hover:text-indigo-600"
             >
               <GitFork className="size-4" />
             </a>
@@ -88,7 +91,7 @@ export function Footer({ site, nav }: FooterProps) {
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"
-              className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+              className="grid size-9 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:text-sky-600"
             >
               <AtSign className="size-4" />
             </a>
@@ -97,20 +100,20 @@ export function Footer({ site, nav }: FooterProps) {
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
-              className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+              className="grid size-9 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all hover:-translate-y-0.5 hover:border-orange-500/40 hover:text-orange-600"
             >
               <InstagramIcon className="size-4" />
             </a>
             <a
               href={`mailto:${email}`}
               aria-label="Email"
-              className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+              className="grid size-9 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all hover:-translate-y-0.5 hover:border-emerald-500/40 hover:text-emerald-600"
             >
               <Mail className="size-4" />
             </a>
             <Link
               href="/resume"
-              className="ml-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent"
+              className="ml-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent transition-colors hover:text-accent-2"
             >
               Resume <ArrowUpRight className="size-3" />
             </Link>
