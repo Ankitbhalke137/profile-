@@ -8,9 +8,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
-import type { Site, Experience, Education, NavItem } from "@/lib/db/types";
+import type { Site, Experience, NavItem } from "@/lib/db/types";
 
 interface AboutProps {
   site: Site | null;
@@ -18,7 +19,20 @@ interface AboutProps {
   nav: NavItem[];
 }
 
-export function About({ site, experience, nav }: AboutProps) {
+const PRINCIPLE_ACCENTS = [
+  "border-indigo-500/20 bg-indigo-500/[0.04] hover:border-indigo-500/40",
+  "border-emerald-500/20 bg-emerald-500/[0.04] hover:border-emerald-500/40",
+  "border-orange-500/20 bg-orange-500/[0.04] hover:border-orange-500/40",
+];
+
+const PRINCIPLE_ICON_COLORS = [
+  "text-indigo-500",
+  "text-emerald-500",
+  "text-orange-500",
+];
+
+export function About({ site, experience }: AboutProps) {
+  const reduce = useReducedMotion();
   const facts = [
     {
       icon: MapPin,
@@ -43,36 +57,33 @@ export function About({ site, experience, nav }: AboutProps) {
   ];
 
   const currentJob = experience[0];
-  const schoolName = site?.name ?? "Ankit Bhalke";
 
   return (
     <section id="about" className="relative scroll-mt-24 border-t border-line py-20 sm:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
         <Reveal>
           <div className="lg:sticky lg:top-28">
-            <div className="noise relative overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-7">
-              <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top_left,#000,transparent_75%)]" />
-              <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-accent/10 blur-3xl" />
+            <div className="aura-border noise relative overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-7">
+              <div className="pointer-events-none absolute inset-0 aura-mesh opacity-70" />
 
-              <p className="relative font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
+              <p className="relative font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">
                 01 — About
               </p>
 
               <div className="relative mt-8 flex items-end gap-4">
-                <div className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-2xl border border-accent/25 bg-accent-soft">
-                  <span className="text-gradient font-mono text-3xl font-semibold">
+                <div className="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 shadow-lg shadow-indigo-500/25">
+                  <span className="font-mono text-3xl font-bold text-white">
                     AB
                   </span>
-                  <span className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
                 </div>
                 <div className="pb-1">
                   <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-2">
                     {site?.name ?? "Ankit Bhalke"}
                   </p>
-                  <p className="mt-1 text-xl font-semibold tracking-[-0.02em]">
+                  <p className="mt-1 text-xl font-bold tracking-[-0.02em] text-ink">
                     {site?.role ?? "Software Engineer"}
                   </p>
-                  <p className="mt-1 text-[12px] text-muted">
+                  <p className="mt-1 text-[12px] font-medium text-muted">
                     Full-stack · realtime · security
                   </p>
                 </div>
@@ -83,29 +94,29 @@ export function About({ site, experience, nav }: AboutProps) {
                 model, and the failure modes all have to agree.
               </p>
 
-              <div className="relative mt-6 space-y-2 border-t border-line pt-5">
+              <div className="relative mt-6 space-y-2.5 border-t border-line pt-5">
                 {facts.map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
                     className="flex items-center justify-between gap-4 text-[12px]"
                   >
                     <span className="flex items-center gap-2 text-muted-2">
-                      <Icon className="size-3.5" />
+                      <Icon className="size-3.5 text-indigo-500" />
                       {label}
                     </span>
-                    <span className="text-right text-muted">{value}</span>
+                    <span className="text-right font-medium text-ink">{value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="relative mt-6 flex items-center justify-between rounded-xl border border-green/15 bg-green/5 px-3 py-2.5">
-                <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-green">
-                  <span className="size-1.5 rounded-full bg-green" />
+              <div className="relative mt-6 flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5">
+                <span className="flex items-center gap-2 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-300">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
                   Open to SDE internships
                 </span>
                 <Link
                   href="/#contact"
-                  className="text-green transition-transform hover:-translate-y-0.5"
+                  className="text-emerald-600 transition-transform hover:-translate-y-0.5 dark:text-emerald-400"
                   aria-label="Contact Ankit"
                 >
                   <ArrowUpRight className="size-4" />
@@ -164,7 +175,7 @@ export function About({ site, experience, nav }: AboutProps) {
           </div>
 
           <Reveal delay={0.1}>
-            <div className="mt-8 grid gap-2 sm:grid-cols-2">
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
               {[
                 {
                   title: "Ship the whole slice",
@@ -178,19 +189,21 @@ export function About({ site, experience, nav }: AboutProps) {
                   title: "Write it down",
                   body: "If I can't explain the tradeoff, I don't understand the system yet.",
                 },
-              ].map((principle) => (
-                <div
+              ].map((principle, idx) => (
+                <motion.div
                   key={principle.title}
-                  className="rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+                  whileHover={reduce ? undefined : { y: -4 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 22 }}
+                  className={`rounded-2xl border p-4 transition-colors ${PRINCIPLE_ACCENTS[idx % PRINCIPLE_ACCENTS.length]}`}
                 >
                   <div className="flex items-center gap-2">
-                    <Sparkles className="size-3.5 text-accent" />
-                    <h3 className="text-[13px] font-medium">{principle.title}</h3>
+                    <Sparkles className={`size-4 ${PRINCIPLE_ICON_COLORS[idx % PRINCIPLE_ICON_COLORS.length]}`} />
+                    <h3 className="text-[13px] font-semibold text-ink">{principle.title}</h3>
                   </div>
-                  <p className="mt-1.5 text-[12px] leading-5 text-muted">
+                  <p className="mt-2 text-[12px] leading-5 text-muted">
                     {principle.body}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </Reveal>
@@ -201,7 +214,7 @@ export function About({ site, experience, nav }: AboutProps) {
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
                   Currently
                 </p>
-                <p className="mt-1 text-[13px]">
+                <p className="mt-1 text-[13px] font-medium text-ink">
                   {currentJob?.role ?? "Developer"} ·{" "}
                   {currentJob?.company ?? "Company"}
                 </p>
@@ -210,7 +223,7 @@ export function About({ site, experience, nav }: AboutProps) {
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
                   Studying
                 </p>
-                <p className="mt-1 text-[13px]">B.Tech CS & AI</p>
+                <p className="mt-1 text-[13px] font-medium text-ink">B.Tech CS &amp; AI</p>
               </div>
             </div>
           </Reveal>

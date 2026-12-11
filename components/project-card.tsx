@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowUpRight, Layers } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { ProjectWithImages } from "@/lib/db/types";
@@ -11,20 +11,26 @@ type ProjectCardProps = {
   onOpen: (project: ProjectWithImages) => void;
 };
 
+const STACK_PILL_STYLES = [
+  "border-indigo-500/20 bg-indigo-500/[0.06] text-indigo-700 dark:text-indigo-300",
+  "border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-700 dark:text-emerald-300",
+  "border-violet-500/20 bg-violet-500/[0.06] text-violet-700 dark:text-violet-300",
+  "border-orange-500/20 bg-orange-500/[0.06] text-orange-700 dark:text-orange-300",
+];
+
 export function ProjectCard({ project, onOpen }: ProjectCardProps) {
+  const reduce = useReducedMotion();
   const firstImage = project.images[0];
 
   return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="block"
-    >
+    <Link href={`/projects/${project.slug}`} className={cn("block", project.span)}>
       <motion.article
         layout
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.98 }}
-        transition={{ duration: 0.4, ease: [0.21, 0.47, 0.32, 0.98] }}
+        initial={reduce ? false : { opacity: 0, y: 18 }}
+        animate={reduce ? undefined : { opacity: 1, y: 0 }}
+        exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
+        whileHover={reduce ? undefined : { y: -5 }}
+        transition={{ duration: 0.35, ease: [0.21, 0.47, 0.32, 0.98] }}
         onClick={(e) => {
           e.preventDefault();
           onOpen(project);
@@ -38,37 +44,38 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
         role="button"
         tabIndex={0}
         aria-label={`Open ${project.title} case study`}
-        className={cn(
-          "group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300 hover:border-accent/35 focus-visible:border-accent/50",
-          project.span,
-        )}
+        className="aura-border group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-300 hover:shadow-card focus-visible:border-accent"
       >
         {firstImage ? (
-          <div className="p-2 sm:p-2.5">
-            <div className="overflow-hidden rounded-xl transition-transform duration-700 ease-out group-hover:scale-[1.015]">
+          <div className="p-2.5 sm:p-3">
+            <div className="relative overflow-hidden rounded-xl border border-line bg-surface-2">
               <img
                 src={firstImage.dataUrl}
                 alt={firstImage.altText ?? project.title}
-                className="w-full h-48 object-cover"
+                className="h-52 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 loading="lazy"
               />
+              <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-1 font-mono text-[9px] font-semibold text-indigo-600 shadow-sm backdrop-blur-md dark:text-indigo-300">
+                <Layers className="size-3" />
+                Case Study
+              </span>
             </div>
           </div>
         ) : (
-          <div className="p-2 sm:p-2.5">
-            <div className="overflow-hidden rounded-xl bg-surface-2 flex items-center justify-center h-48">
-              <span className="font-mono text-[10px] text-muted-2">
-                No image
+          <div className="p-2.5 sm:p-3">
+            <div className="flex h-52 items-center justify-center overflow-hidden rounded-xl border border-line bg-gradient-to-br from-indigo-500/10 via-violet-500/10 to-orange-500/10">
+              <span className="font-mono text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+                {project.title}
               </span>
             </div>
           </div>
         )}
 
-        <div className="flex flex-1 flex-col px-5 pb-5 pt-2">
-          <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-muted-2">
+        <div className="flex flex-1 flex-col px-5 pb-5 pt-1.5">
+          <div className="flex items-center justify-between font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted-2">
             <span className="flex items-center gap-2">
               {project.liveUrl ? (
-                <span className="size-1.5 rounded-full bg-green" />
+                <span className="size-2 rounded-full bg-emerald-500" />
               ) : null}
               {project.category}
             </span>
@@ -76,10 +83,10 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
           </div>
 
           <div className="mt-2 flex items-start justify-between gap-4">
-            <h3 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+            <h3 className="text-xl font-bold tracking-[-0.02em] text-ink transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400 sm:text-2xl">
               {project.title}
             </h3>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-all duration-300 group-hover:border-accent/40 group-hover:bg-accent-soft group-hover:text-accent">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all duration-300 group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-indigo-600 group-hover:to-violet-600 group-hover:text-white group-hover:shadow-md">
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </span>
           </div>
@@ -89,23 +96,24 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
           </p>
 
           <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
-            {project.stack.slice(0, 4).map((tech) => (
+            {project.stack.slice(0, 4).map((tech, idx) => (
               <span
                 key={tech}
-                className="rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[9px] text-muted"
+                className={cn(
+                  "rounded-lg border px-2.5 py-1 font-mono text-[9.5px] font-medium",
+                  STACK_PILL_STYLES[idx % STACK_PILL_STYLES.length],
+                )}
               >
                 {tech}
               </span>
             ))}
             {project.stack.length > 4 ? (
-              <span className="rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[9px] text-muted-2">
+              <span className="rounded-lg border border-line bg-surface-2 px-2 py-1 font-mono text-[9.5px] text-muted-2">
                 +{project.stack.length - 4}
               </span>
             ) : null}
           </div>
         </div>
-
-        <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-transparent transition-colors duration-300 group-hover:ring-accent/20" />
       </motion.article>
     </Link>
   );
