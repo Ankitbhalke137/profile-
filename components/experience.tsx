@@ -1,8 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { ArrowUpRight, Briefcase, GitCommitHorizontal, GraduationCap, MapPin } from "lucide-react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 import type { Experience as ExperienceType, Education, NavItem } from "@/lib/db/types";
@@ -15,6 +16,16 @@ interface ExperienceProps {
 
 export function Experience({ experience, education }: ExperienceProps) {
   const reduce = useReducedMotion();
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 80%", "end 60%"],
+  });
+  const railScaleY = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   return (
     <section
@@ -55,7 +66,11 @@ export function Experience({ experience, education }: ExperienceProps) {
               </div>
 
               {/* Engineering Velocity Sparkline Card */}
-              <div className="aura-border rounded-2xl border border-line bg-surface p-5 shadow-card">
+              <motion.div
+                whileHover={reduce ? undefined : { y: -4 }}
+                transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                className="aura-border rounded-2xl border border-line bg-surface p-5 shadow-card"
+              >
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
                     <span className="size-1.5 rounded-full bg-emerald-500 animate-ping" />
@@ -93,9 +108,16 @@ export function Experience({ experience, education }: ExperienceProps) {
                     initial={reduce ? false : { pathLength: 0 }}
                     whileInView={reduce ? undefined : { pathLength: 1 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: "easeOut" }}
+                    transition={{ duration: 1.4, ease: "easeOut" }}
                   />
-                  <circle cx="240" cy="6" r="4" fill="#f97316" />
+                  <motion.circle
+                    cx="240"
+                    cy="6"
+                    r="4"
+                    fill="#f97316"
+                    animate={reduce ? undefined : { r: [4, 6.5, 4], opacity: [1, 0.7, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
                 </svg>
 
                 <div className="mt-3 flex items-center justify-between border-t border-line pt-3 font-mono text-[10px] text-muted">
@@ -104,23 +126,35 @@ export function Experience({ experience, education }: ExperienceProps) {
                     2027 Ready
                   </span>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </Reveal>
 
-          <div className="relative">
-            <div className="absolute left-[6px] top-2 h-[calc(100%-1rem)] w-[2px] rounded-full bg-gradient-to-b from-indigo-500 via-violet-500 to-orange-500 sm:left-[8px]" />
+          {/* Scroll-Drawn Timeline */}
+          <div ref={timelineRef} className="relative">
+            <div className="absolute left-[6px] top-2 h-[calc(100%-1rem)] w-[2px] rounded-full bg-line sm:left-[8px]" />
+            <motion.div
+              style={reduce ? undefined : { scaleY: railScaleY }}
+              className="absolute left-[6px] top-2 h-[calc(100%-1rem)] w-[2px] origin-top rounded-full bg-gradient-to-b from-indigo-500 via-violet-500 to-orange-500 sm:left-[8px]"
+            />
+
             <div className="space-y-6">
               {experience.map((job, index) => (
-                <Reveal key={job.id} delay={index * 0.06}>
+                <Reveal key={job.id} delay={index * 0.08}>
                   <motion.div
-                    whileHover={reduce ? undefined : { x: 4 }}
+                    whileHover={reduce ? undefined : { x: 6 }}
                     transition={{ type: "spring", stiffness: 320, damping: 24 }}
                     className="relative pl-8 sm:pl-11"
                   >
-                    <span className="absolute left-0 top-5 grid size-[14px] place-items-center rounded-full border-2 border-indigo-500 bg-surface shadow-sm sm:size-[18px]">
+                    <motion.span
+                      initial={reduce ? false : { scale: 0 }}
+                      whileInView={reduce ? undefined : { scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ type: "spring", stiffness: 400, damping: 18, delay: index * 0.08 }}
+                      className="absolute left-0 top-5 grid size-[14px] place-items-center rounded-full border-2 border-indigo-500 bg-surface shadow-sm sm:size-[18px]"
+                    >
                       <span className="size-1.5 rounded-full bg-indigo-500" />
-                    </span>
+                    </motion.span>
 
                     <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs transition-all hover:border-indigo-500/35 hover:shadow-card sm:p-6">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

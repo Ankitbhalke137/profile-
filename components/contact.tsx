@@ -15,6 +15,7 @@ import {
   Send,
   Terminal,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Site, NavItem } from "@/lib/db/types";
 
 interface ContactProps {
@@ -35,7 +36,7 @@ export function Contact({ site }: ContactProps) {
   const reduce = useReducedMotion();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
-  const [simStep, setSimStep] = useState<"idle" | "running" | "verified">("idle");
+  const [simStep, setSimStep] = useState<"idle" | "client" | "auth" | "postgres" | "verified">("idle");
   const [formData, setFormData] = useState<ContactFormValues>({
     name: "",
     email: "",
@@ -54,9 +55,11 @@ export function Contact({ site }: ContactProps) {
   };
 
   const runSimulator = () => {
-    if (simStep === "running") return;
-    setSimStep("running");
-    setTimeout(() => setSimStep("verified"), 1100);
+    if (simStep !== "idle" && simStep !== "verified") return;
+    setSimStep("client");
+    setTimeout(() => setSimStep("auth"), 450);
+    setTimeout(() => setSimStep("postgres"), 900);
+    setTimeout(() => setSimStep("verified"), 1400);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -91,6 +94,8 @@ export function Contact({ site }: ContactProps) {
     }
   };
 
+  const isRunning = simStep === "client" || simStep === "auth" || simStep === "postgres";
+
   return (
     <section
       id="contact"
@@ -110,33 +115,36 @@ export function Contact({ site }: ContactProps) {
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium">
-            <a
+            <motion.a
+              whileHover={reduce ? undefined : { y: -3 }}
               href={githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-ink shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-500/40 hover:text-indigo-600"
+              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-ink shadow-xs transition-colors hover:border-indigo-500/40 hover:text-indigo-600"
             >
               <GitFork className="size-3.5 text-indigo-500" />
               GitHub
-            </a>
-            <a
+            </motion.a>
+            <motion.a
+              whileHover={reduce ? undefined : { y: -3 }}
               href={linkedinUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-ink shadow-xs transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:text-sky-600"
+              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-ink shadow-xs transition-colors hover:border-sky-500/40 hover:text-sky-600"
             >
               <AtSign className="size-3.5 text-sky-500" />
               LinkedIn
-            </a>
-            <a
+            </motion.a>
+            <motion.a
+              whileHover={reduce ? undefined : { y: -3 }}
               href={instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-ink shadow-xs transition-all hover:-translate-y-0.5 hover:border-orange-500/40 hover:text-orange-600"
+              className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-ink shadow-xs transition-colors hover:border-orange-500/40 hover:text-orange-600"
             >
               <InstagramIcon className="size-3.5 text-orange-500" />
               Instagram
-            </a>
+            </motion.a>
           </div>
         </div>
 
@@ -147,50 +155,83 @@ export function Contact({ site }: ContactProps) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
-                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="size-1.5 rounded-full bg-emerald-500 animate-ping" />
                     Interactive Simulator
                   </span>
                   <h3 className="mt-1 text-base font-semibold text-ink">
                     Test E2EE + PostgreSQL RLS Flow
                   </h3>
                 </div>
-                <button
+                <motion.button
+                  whileHover={reduce ? undefined : { scale: 1.05 }}
+                  whileTap={reduce ? undefined : { scale: 0.95 }}
                   type="button"
                   onClick={runSimulator}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 font-mono text-[11px] font-semibold text-white shadow-sm transition-transform hover:-translate-y-0.5 active:scale-95"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 font-mono text-[11px] font-semibold text-white shadow-sm"
                 >
                   <Play className="size-3 fill-current" />
-                  {simStep === "running" ? "Running..." : "Run Check"}
-                </button>
+                  {isRunning ? "Running..." : simStep === "verified" ? "Re-run Check" : "Run Check"}
+                </motion.button>
               </div>
 
-              {/* Animated Node Pipeline */}
+              {/* Animated Step-by-Step Node Pipeline */}
               <div className="mt-6 grid grid-cols-3 items-center gap-2">
-                <div className="rounded-xl border border-indigo-500/25 bg-surface-2 p-3 text-center">
+                <motion.div
+                  animate={
+                    simStep === "client"
+                      ? { scale: 1.06, borderColor: "rgb(99, 102, 241)" }
+                      : { scale: 1 }
+                  }
+                  className={cn(
+                    "rounded-xl border bg-surface-2 p-3 text-center transition-shadow",
+                    simStep === "client" ? "border-indigo-500 shadow-md shadow-indigo-500/20" : "border-indigo-500/25",
+                  )}
+                >
                   <Terminal className="mx-auto size-4 text-indigo-500" />
                   <p className="mt-1.5 font-mono text-[11px] font-semibold text-ink">Client</p>
                   <p className="text-[10px] text-muted">WebCrypto</p>
-                </div>
+                </motion.div>
 
-                <div className="relative rounded-xl border border-violet-500/25 bg-surface-2 p-3 text-center">
+                <motion.div
+                  animate={
+                    simStep === "auth"
+                      ? { scale: 1.06, borderColor: "rgb(139, 92, 246)" }
+                      : { scale: 1 }
+                  }
+                  className={cn(
+                    "relative rounded-xl border bg-surface-2 p-3 text-center transition-shadow",
+                    simStep === "auth" ? "border-violet-500 shadow-md shadow-violet-500/20" : "border-violet-500/25",
+                  )}
+                >
                   <Lock className="mx-auto size-4 text-violet-500" />
                   <p className="mt-1.5 font-mono text-[11px] font-semibold text-ink">Auth</p>
                   <p className="text-[10px] text-muted">JWT + RBAC</p>
-                  {simStep === "running" && !reduce && (
+                  {isRunning && !reduce && (
                     <motion.span
-                      initial={{ x: -40, opacity: 0 }}
-                      animate={{ x: 40, opacity: [0, 1, 0] }}
-                      transition={{ duration: 0.9, repeat: Infinity }}
-                      className="absolute left-1/2 top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-indigo-500 shadow-lg shadow-indigo-500/60"
+                      animate={{ x: [-44, 44], opacity: [0, 1, 0] }}
+                      transition={{ duration: 0.75, repeat: Infinity }}
+                      className="absolute left-1/2 top-1/2 size-3 -translate-y-1/2 rounded-full bg-indigo-500 shadow-lg shadow-indigo-500/60"
                     />
                   )}
-                </div>
+                </motion.div>
 
-                <div className="rounded-xl border border-emerald-500/25 bg-surface-2 p-3 text-center">
+                <motion.div
+                  animate={
+                    simStep === "postgres" || simStep === "verified"
+                      ? { scale: 1.06, borderColor: "rgb(16, 185, 129)" }
+                      : { scale: 1 }
+                  }
+                  className={cn(
+                    "rounded-xl border bg-surface-2 p-3 text-center transition-shadow",
+                    simStep === "postgres" || simStep === "verified"
+                      ? "border-emerald-500 shadow-md shadow-emerald-500/20"
+                      : "border-emerald-500/25",
+                  )}
+                >
                   <Database className="mx-auto size-4 text-emerald-500" />
                   <p className="mt-1.5 font-mono text-[11px] font-semibold text-ink">Postgres</p>
                   <p className="text-[10px] text-muted">RLS Policy</p>
-                </div>
+                </motion.div>
               </div>
 
               {/* Terminal Output */}
@@ -209,14 +250,34 @@ export function Contact({ site }: ContactProps) {
                       Click &quot;Run Check&quot; to simulate handshake &amp; tenant isolation.
                     </motion.div>
                   )}
-                  {simStep === "running" && (
+                  {simStep === "client" && (
                     <motion.div
-                      key="running"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
+                      key="client"
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
                       className="mt-1.5 text-indigo-400"
                     >
-                      → Deriving ECDH key &amp; enforcing SET LOCAL app.tenant_id...
+                      [1/3] Deriving ECDH P-256 session key on client...
+                    </motion.div>
+                  )}
+                  {simStep === "auth" && (
+                    <motion.div
+                      key="auth"
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className="mt-1.5 text-violet-400"
+                    >
+                      [2/3] Verifying JWT signature &amp; RBAC role claims...
+                    </motion.div>
+                  )}
+                  {simStep === "postgres" && (
+                    <motion.div
+                      key="postgres"
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className="mt-1.5 text-amber-400"
+                    >
+                      [3/3] Enforcing SET LOCAL app.tenant_id = &apos;org_42&apos;...
                     </motion.div>
                   )}
                   {simStep === "verified" && (
@@ -235,9 +296,10 @@ export function Contact({ site }: ContactProps) {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <a
+              <motion.a
+                whileHover={reduce ? undefined : { y: -3 }}
                 href={`mailto:${email}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-500/40"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xs transition-colors hover:border-indigo-500/40"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   <Mail className="size-4" />
@@ -246,7 +308,7 @@ export function Contact({ site }: ContactProps) {
                   <p className="truncate text-sm font-semibold text-ink">{email}</p>
                   <p className="text-xs text-muted-2">Email me directly</p>
                 </div>
-              </a>
+              </motion.a>
 
               <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-xs">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
@@ -335,14 +397,16 @@ export function Contact({ site }: ContactProps) {
                 />
               </div>
 
-              <button
+              <motion.button
+                whileHover={reduce ? undefined : { scale: 1.02 }}
+                whileTap={reduce ? undefined : { scale: 0.98 }}
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-shadow hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="size-4" />
                 {isSubmitting ? "Sending…" : "Send message"}
-              </button>
+              </motion.button>
             </form>
 
             {submitStatus === "success" && (

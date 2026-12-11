@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
   motion,
+  useMotionValue,
   useReducedMotion,
+  useSpring,
+  useTransform,
   type Variants,
 } from "motion/react";
 import {
@@ -18,29 +21,45 @@ import {
   MapPin,
   Radio,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Site, Stat, NavItem } from "@/lib/db/types";
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.04 } },
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0, y: 22, filter: "blur(6px)" },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, ease: [0.21, 0.47, 0.32, 0.98] },
+    filter: "blur(0px)",
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
   },
 };
+
+const MARQUEE_STACK = [
+  "TypeScript",
+  "Next.js 16",
+  "React 19",
+  "Node.js",
+  "PostgreSQL RLS",
+  "Prisma",
+  "WebRTC",
+  "Socket.io",
+  "Web Crypto E2EE",
+  "Docker",
+  "Tailwind CSS",
+  "Redis",
+];
 
 const CODE_TABS = [
   {
     id: "rls",
     label: "rls-policy.ts",
-    badge: "Sub-50ms RLS",
     footer: "24ms latency · 100% tenant isolation verified",
     lines: [
       { n: "01", text: "// ClassForge — Multi-tenant Row-Level Security", tone: "muted" },
@@ -61,7 +80,6 @@ const CODE_TABS = [
   {
     id: "webrtc",
     label: "webrtc-fsm.ts",
-    badge: "WebRTC P2P",
     footer: "ICE restart + reconnect · 0 dropped audio frames",
     lines: [
       { n: "01", text: "// VoiceCall PWA — Resilient Call State Machine", tone: "muted" },
@@ -81,7 +99,6 @@ const CODE_TABS = [
   {
     id: "e2ee",
     label: "e2ee.ts",
-    badge: "E2EE Crypto",
     footer: "ECDH P-256 + AES-256-GCM · zero-knowledge server",
     lines: [
       { n: "01", text: "// Eduspear — Client-Side Web Crypto Encryption", tone: "muted" },
@@ -117,10 +134,34 @@ interface HeroProps {
 export function Hero({ site, stats }: HeroProps) {
   const reduce = useReducedMotion();
   const [activeTab, setActiveTab] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), {
+    stiffness: 180,
+    damping: 20,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-8, 8]), {
+    stiffness: 180,
+    damping: 20,
+  });
+
+  const handleCardMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleCardLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   const githubUrl = site?.github ?? "https://github.com/Ankitbhalke137";
   const location = site?.location ?? "Pune, India";
   const instagramUrl = site?.instagram ?? "#";
-
   const currentTab = CODE_TABS[activeTab];
 
   return (
@@ -128,15 +169,36 @@ export function Hero({ site, stats }: HeroProps) {
       <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_15%,transparent_100%)]" />
       <div className="pointer-events-none absolute inset-0 hero-glow" />
 
+      {/* Drifting Animated Aura Orbs */}
+      {!reduce && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <motion.div
+            animate={{ x: [0, 45, -25, 0], y: [0, -30, 20, 0], scale: [1, 1.12, 0.96, 1] }}
+            transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute right-[8%] top-20 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl"
+          />
+          <motion.div
+            animate={{ x: [0, -40, 30, 0], y: [0, 35, -20, 0], scale: [1, 0.94, 1.1, 1] }}
+            transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute right-[22%] top-56 h-64 w-64 rounded-full bg-orange-400/20 blur-3xl"
+          />
+          <motion.div
+            animate={{ x: [0, 30, -20, 0], y: [0, 25, -35, 0] }}
+            transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute left-[10%] top-32 h-56 w-56 rounded-full bg-emerald-400/15 blur-3xl"
+          />
+        </div>
+      )}
+
       <div className="container-x relative">
-        <div className="grid items-center gap-14 pb-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:pb-24">
+        <div className="grid items-center gap-14 pb-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:pb-16">
           <motion.div
             variants={container}
             initial={reduce ? false : "hidden"}
             animate={reduce ? undefined : "show"}
           >
             <motion.div variants={item} className="flex flex-wrap items-center gap-3">
-              <span className="flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+              <span className="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
@@ -172,38 +234,44 @@ export function Hero({ site, stats }: HeroProps) {
               variants={item}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
-              <Link
-                href="/#work"
-                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-500/35"
-              >
-                View selected work
-                <ArrowDownRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-              </Link>
-              <Link
-                href="/resume"
-                className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-500/40"
-              >
-                <FileText className="size-4 text-indigo-500" />
-                Resume
-              </Link>
-              <a
+              <motion.div whileHover={reduce ? undefined : { scale: 1.04 }} whileTap={reduce ? undefined : { scale: 0.97 }}>
+                <Link
+                  href="/#work"
+                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-shadow hover:shadow-xl hover:shadow-indigo-500/35"
+                >
+                  View selected work
+                  <ArrowDownRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                </Link>
+              </motion.div>
+              <motion.div whileHover={reduce ? undefined : { scale: 1.04 }} whileTap={reduce ? undefined : { scale: 0.97 }}>
+                <Link
+                  href="/resume"
+                  className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-xs transition-colors hover:border-indigo-500/40"
+                >
+                  <FileText className="size-4 text-indigo-500" />
+                  Resume
+                </Link>
+              </motion.div>
+              <motion.a
+                whileHover={reduce ? undefined : { y: -3, rotate: -6 }}
                 href={githubUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub profile"
-                className="grid size-11 place-items-center rounded-full border border-line bg-surface text-muted shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-500/40 hover:text-indigo-600"
+                className="grid size-11 place-items-center rounded-full border border-line bg-surface text-muted shadow-xs transition-colors hover:border-indigo-500/40 hover:text-indigo-600"
               >
                 <GitFork className="size-4" />
-              </a>
-              <a
+              </motion.a>
+              <motion.a
+                whileHover={reduce ? undefined : { y: -3, rotate: 6 }}
                 href={instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="grid size-11 place-items-center rounded-full border border-line bg-surface text-muted shadow-xs transition-all hover:-translate-y-0.5 hover:border-orange-500/40 hover:text-orange-600"
+                className="grid size-11 place-items-center rounded-full border border-line bg-surface text-muted shadow-xs transition-colors hover:border-orange-500/40 hover:text-orange-600"
               >
                 <InstagramIcon className="size-4" />
-              </a>
+              </motion.a>
             </motion.div>
 
             <motion.div
@@ -213,9 +281,9 @@ export function Hero({ site, stats }: HeroProps) {
               {stats.map((stat, idx) => (
                 <motion.div
                   key={stat.label}
-                  initial={reduce ? false : { opacity: 0, y: 10 }}
+                  initial={reduce ? false : { opacity: 0, y: 14 }}
                   animate={reduce ? undefined : { opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + idx * 0.08 }}
+                  transition={{ delay: 0.35 + idx * 0.1, duration: 0.45 }}
                 >
                   <p className="font-mono text-xl font-bold tracking-tight text-ink">
                     {stat.value}
@@ -235,17 +303,21 @@ export function Hero({ site, stats }: HeroProps) {
             </motion.div>
           </motion.div>
 
-          {/* Interactive Aura Code + Floating Badges Showcase */}
+          {/* 3D Interactive Tilt IDE + Floating Badges Showcase */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 24, scale: 0.97 }}
+            ref={cardRef}
+            onPointerMove={handleCardMove}
+            onPointerLeave={handleCardLeave}
+            initial={reduce ? false : { opacity: 0, y: 28, scale: 0.95 }}
             animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.15, ease: [0.21, 0.47, 0.32, 0.98] }}
+            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            style={reduce ? undefined : { perspective: 1100 }}
             className="relative mx-auto w-full max-w-lg lg:mx-0 lg:max-w-none"
           >
-            {/* Radiant colorful aura behind card */}
-            <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-orange-400/20 blur-2xl animate-pulse-glow" />
-
-            <div className="aura-border relative overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+            <motion.div
+              style={reduce ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+              className="aura-border relative overflow-hidden rounded-2xl border border-line bg-surface shadow-card"
+            >
               {/* Editor Chrome + Tabs */}
               <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-3.5 py-2.5">
                 <div className="flex items-center gap-1.5">
@@ -272,6 +344,7 @@ export function Hero({ site, stats }: HeroProps) {
                         {active && (
                           <motion.span
                             layoutId="hero-code-tab"
+                            transition={{ type: "spring", stiffness: 360, damping: 28 }}
                             className="absolute inset-x-1.5 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-orange-500"
                           />
                         )}
@@ -286,17 +359,23 @@ export function Hero({ site, stats }: HeroProps) {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentTab.id}
-                    initial={reduce ? false : { opacity: 0, y: 6 }}
-                    animate={reduce ? undefined : { opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
+                    initial={reduce ? false : { opacity: 0, x: 10 }}
+                    animate={reduce ? undefined : { opacity: 1, x: 0 }}
+                    exit={reduce ? undefined : { opacity: 0, x: -10 }}
+                    transition={{ duration: 0.22 }}
                     className="space-y-0.5 overflow-x-auto"
                   >
-                    {currentTab.lines.map((line) => (
-                      <div key={line.n} className="flex gap-3 whitespace-pre">
+                    {currentTab.lines.map((line, lineIdx) => (
+                      <motion.div
+                        key={line.n}
+                        initial={reduce ? false : { opacity: 0, x: -6 }}
+                        animate={reduce ? undefined : { opacity: 1, x: 0 }}
+                        transition={{ delay: lineIdx * 0.025, duration: 0.25 }}
+                        className="flex gap-3 whitespace-pre"
+                      >
                         <span className="select-none text-muted-2/60">{line.n}</span>
                         <span className={toneClass[line.tone]}>{line.text}</span>
-                      </div>
+                      </motion.div>
                     ))}
                   </motion.div>
                 </AnimatePresence>
@@ -308,40 +387,56 @@ export function Hero({ site, stats }: HeroProps) {
                   <CheckCircle2 className="size-3.5" />
                   {currentTab.footer}
                 </span>
-                <span className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-indigo-600 dark:text-indigo-300">
-                  TypeScript Strict
+                <span className="flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 text-indigo-600 dark:text-indigo-300">
+                  <Sparkles className="size-2.5" />
+                  Interactive 3D
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             {/* Floating Aura Proof Pills */}
             <motion.div
-              animate={reduce ? undefined : { y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -right-3 top-14 hidden items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-surface/95 px-3 py-1.5 font-mono text-[10px] font-medium text-emerald-700 shadow-lg backdrop-blur-md dark:text-emerald-300 sm:flex"
+              animate={reduce ? undefined : { y: [0, -8, 0], rotate: [0, 1.5, 0] }}
+              transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute -right-3 top-14 hidden items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-surface/95 px-3 py-1.5 font-mono text-[10px] font-semibold text-emerald-700 shadow-lg backdrop-blur-md dark:text-emerald-300 sm:flex"
             >
               <ShieldCheck className="size-3.5 text-emerald-500" />
               Sub-50ms RLS
             </motion.div>
 
             <motion.div
-              animate={reduce ? undefined : { y: [0, 6, 0] }}
-              transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-              className="absolute -right-2 bottom-24 hidden items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-surface/95 px-3 py-1.5 font-mono text-[10px] font-medium text-indigo-700 shadow-lg backdrop-blur-md dark:text-indigo-300 sm:flex"
+              animate={reduce ? undefined : { y: [0, 8, 0], rotate: [0, -1.5, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+              className="absolute -right-2 bottom-24 hidden items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-surface/95 px-3 py-1.5 font-mono text-[10px] font-semibold text-indigo-700 shadow-lg backdrop-blur-md dark:text-indigo-300 sm:flex"
             >
               <Radio className="size-3.5 text-indigo-500" />
               WebRTC P2P
             </motion.div>
 
             <motion.div
-              animate={reduce ? undefined : { y: [0, -5, 0] }}
-              transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
-              className="absolute -left-3 bottom-12 hidden items-center gap-1.5 rounded-xl border border-orange-500/30 bg-surface/95 px-3 py-1.5 font-mono text-[10px] font-medium text-orange-700 shadow-lg backdrop-blur-md dark:text-orange-300 sm:flex"
+              animate={reduce ? undefined : { y: [0, -7, 0], rotate: [0, -1, 0] }}
+              transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              className="absolute -left-3 bottom-12 hidden items-center gap-1.5 rounded-xl border border-orange-500/30 bg-surface/95 px-3 py-1.5 font-mono text-[10px] font-semibold text-orange-700 shadow-lg backdrop-blur-md dark:text-orange-300 sm:flex"
             >
               <Lock className="size-3.5 text-orange-500" />
               E2EE Crypto
             </motion.div>
           </motion.div>
+        </div>
+
+        {/* Continuous Smooth Tech Marquee */}
+        <div className="marquee border-t border-line py-5">
+          <div className="marquee-track flex items-center gap-4">
+            {[...MARQUEE_STACK, ...MARQUEE_STACK].map((tech, idx) => (
+              <span
+                key={`${tech}-${idx}`}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-[11px] font-medium text-muted shadow-xs"
+              >
+                <span className="size-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-orange-500" />
+                {tech}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>

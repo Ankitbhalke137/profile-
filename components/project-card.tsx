@@ -26,11 +26,12 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
     <Link href={`/projects/${project.slug}`} className={cn("block", project.span)}>
       <motion.article
         layout
-        initial={reduce ? false : { opacity: 0, y: 18 }}
-        animate={reduce ? undefined : { opacity: 1, y: 0 }}
-        exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
-        whileHover={reduce ? undefined : { y: -5 }}
-        transition={{ duration: 0.35, ease: [0.21, 0.47, 0.32, 0.98] }}
+        initial={reduce ? false : { opacity: 0, y: 24, scale: 0.97 }}
+        whileInView={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, margin: "-30px" }}
+        exit={reduce ? undefined : { opacity: 0, scale: 0.95 }}
+        whileHover={reduce ? undefined : { y: -8, scale: 1.01 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
         onClick={(e) => {
           e.preventDefault();
           onOpen(project);
@@ -44,18 +45,21 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
         role="button"
         tabIndex={0}
         aria-label={`Open ${project.title} case study`}
-        className="aura-border group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-all duration-300 hover:shadow-card focus-visible:border-accent"
+        className="aura-border group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow duration-300 hover:shadow-card focus-visible:border-accent"
       >
+        {/* Subtle hover sheen sweep */}
+        <div className="pointer-events-none absolute -inset-full top-0 z-10 block h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-all duration-700 group-hover:left-[125%] group-hover:opacity-100" />
+
         {firstImage ? (
           <div className="p-2.5 sm:p-3">
             <div className="relative overflow-hidden rounded-xl border border-line bg-surface-2">
               <img
                 src={firstImage.dataUrl}
                 alt={firstImage.altText ?? project.title}
-                className="h-52 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="h-52 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                 loading="lazy"
               />
-              <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-1 font-mono text-[9px] font-semibold text-indigo-600 shadow-sm backdrop-blur-md dark:text-indigo-300">
+              <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-1 font-mono text-[9px] font-semibold text-indigo-600 shadow-sm backdrop-blur-md transition-transform duration-300 group-hover:scale-105 dark:text-indigo-300">
                 <Layers className="size-3" />
                 Case Study
               </span>
@@ -75,7 +79,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
           <div className="flex items-center justify-between font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted-2">
             <span className="flex items-center gap-2">
               {project.liveUrl ? (
-                <span className="size-2 rounded-full bg-emerald-500" />
+                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
               ) : null}
               {project.category}
             </span>
@@ -86,7 +90,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
             <h3 className="text-xl font-bold tracking-[-0.02em] text-ink transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400 sm:text-2xl">
               {project.title}
             </h3>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all duration-300 group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-indigo-600 group-hover:to-violet-600 group-hover:text-white group-hover:shadow-md">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all duration-300 group-hover:scale-110 group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-indigo-600 group-hover:to-violet-600 group-hover:text-white group-hover:shadow-md">
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </span>
           </div>
@@ -100,7 +104,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
               <span
                 key={tech}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1 font-mono text-[9.5px] font-medium",
+                  "rounded-lg border px-2.5 py-1 font-mono text-[9.5px] font-medium transition-transform duration-200 group-hover:-translate-y-0.5",
                   STACK_PILL_STYLES[idx % STACK_PILL_STYLES.length],
                 )}
               >
